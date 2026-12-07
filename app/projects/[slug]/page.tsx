@@ -9,8 +9,11 @@ import { ContactFooter } from "../../components/HomeSections";
 import { getProject, getProjects } from "@/lib/data";
 
 // Each project is prerendered; any other slug hits notFound() below.
+// Cache Components needs at least one param: with no published projects, a placeholder
+// (a 404) keeps the build from failing.
 export async function generateStaticParams() {
-  return (await getProjects()).map(({ slug }) => ({ slug }));
+  const params = (await getProjects()).map(({ slug }) => ({ slug }));
+  return params.length > 0 ? params : [{ slug: "_none" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/projects/[slug]">): Promise<Metadata> {
