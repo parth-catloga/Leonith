@@ -4,6 +4,10 @@
 const nextConfig = {
   experimental: {
     agentFeedback: true,
+    // Admin forms upload photos through server actions (up to 10 MB each, a handful at a time).
+    // Both limits must allow it: the proxy (proxy.ts guards /admin) otherwise cuts bodies at 10 MB.
+    serverActions: { bodySizeLimit: "60mb" },
+    proxyClientMaxBodySize: "60mb",
   },
   cacheComponents: true,
   partialPrefetching: true,

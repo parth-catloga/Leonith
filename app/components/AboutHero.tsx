@@ -43,7 +43,7 @@ export default function AboutHero() {
     <section className="relative grid h-svh place-items-center overflow-hidden bg-[#181818] px-4 text-center text-white">
       <div ref={imageRef} className="absolute inset-0 scale-[1.08] will-change-transform">
         <Image
-          src="/images/home/hall-window.jpg"
+          src="/images/about/hero-camoflague-esperada.jpg"
           alt=""
           fill
           sizes="100vw"

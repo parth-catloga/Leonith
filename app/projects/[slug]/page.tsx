@@ -6,15 +6,15 @@ import SiteNavbar from "../../components/SiteNavbar";
 import ScrollMotion from "../../components/ScrollMotion";
 import Breadcrumbs from "../../components/Breadcrumbs";
 import { ContactFooter } from "../../components/HomeSections";
-import { findProject, projects } from "../../components/projects";
+import { getProject, getProjects } from "@/lib/data";
 
 // Each project is prerendered; any other slug hits notFound() below.
-export function generateStaticParams() {
-  return projects.map(({ slug }) => ({ slug }));
+export async function generateStaticParams() {
+  return (await getProjects()).map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/projects/[slug]">): Promise<Metadata> {
-  const project = findProject((await params).slug);
+  const project = await getProject((await params).slug);
   return project ? { title: `${project.name} | Leonith`, description: project.text } : {};
 }
 
@@ -36,7 +36,7 @@ export default function ProjectPage({ params }: PageProps<"/projects/[slug]">) {
 }
 
 async function ProjectContent({ params }: { params: Params }) {
-  const project = findProject((await params).slug);
+  const project = await getProject((await params).slug);
   if (!project) notFound();
 
   return (

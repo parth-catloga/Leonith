@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "lenis/dist/lenis.css";
 import "./globals.css";
-import SiteLoader from "./components/SiteLoader";
-import SmoothScroll from "./components/SmoothScroll";
+import SiteChrome from "./components/SiteChrome";
 
 // Every font is a file in public/fonts (each folder keeps its OFL licence), so neither the build
 // nor visitors ever need to reach Google Fonts. Ovo, Geist, Fraunces and Kaushan Script come from
@@ -68,10 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${ovo.variable} ${ibmPlexMono.variable} ${geist.variable} ${fraunces.variable} ${kaushan.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <SmoothScroll>
-          <SiteLoader />
-          {children}
-        </SmoothScroll>
+        <SiteChrome>{children}</SiteChrome>
       </body>
     </html>
   );

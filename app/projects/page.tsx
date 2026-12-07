@@ -5,7 +5,8 @@ import SiteNavbar from "../components/SiteNavbar";
 import ScrollMotion from "../components/ScrollMotion";
 import Breadcrumbs from "../components/Breadcrumbs";
 import { ContactFooter } from "../components/HomeSections";
-import { projectHref, projects } from "../components/projects";
+import { projectHref } from "../components/projects";
+import { getProjects } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Projects | Leonith",
@@ -15,7 +16,8 @@ export const metadata: Metadata = {
 
 // Same header as the blog, applications and contact pages, then every project two to a row:
 // a large photo with the name and type underneath, separated by a dot.
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const projects = await getProjects();
   return (
     <>
       <SiteNavbar />

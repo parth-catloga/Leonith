@@ -45,7 +45,13 @@ function frameLoadOrder() {
 
 // Pins the hero and maps scroll to 0–1 over the first 90% of the pin, then holds the
 // final frame for the remaining distance before the page content is revealed.
-function createScrollTimeline(section: HTMLElement, duration: number, onProgress: (progress: number) => void) {
+// The opening headline fades out and lifts away over the first 15% of the pin.
+function createScrollTimeline(
+  section: HTMLElement,
+  headline: HTMLElement,
+  duration: number,
+  onProgress: (progress: number) => void,
+) {
   const playhead = { progress: 0 };
   const finalFrameHold = { progress: 0 };
 
@@ -68,6 +74,7 @@ function createScrollTimeline(section: HTMLElement, duration: number, onProgress
     { progress: 1, duration: 0.9, ease: "none", onUpdate: () => onProgress(playhead.progress) },
     0,
   );
+  timeline.to(headline, { opacity: 0, y: -48, duration: 0.15, ease: "none" }, 0);
   timeline.to(finalFrameHold, { progress: 1, duration: 0.1, ease: "none" }, 0.9);
 }
 
@@ -75,13 +82,15 @@ export default function ScrollVideoHero() {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const headlineRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const video = videoRef.current;
     const canvas = canvasRef.current;
     const section = sectionRef.current;
+    const headline = headlineRef.current;
 
-    if (!video || !canvas || !section) {
+    if (!video || !canvas || !section || !headline) {
       return;
     }
 
@@ -178,7 +187,7 @@ export default function ScrollVideoHero() {
       }
 
       context = gsap.context(() => {
-        createScrollTimeline(section, SOURCE_DURATION, (progress) => {
+        createScrollTimeline(section, headline, SOURCE_DURATION, (progress) => {
           const next = Math.round(progress * (FRAME_COUNT - 1));
           if (next !== targetFrame) {
             targetFrame = next;
@@ -221,7 +230,7 @@ export default function ScrollVideoHero() {
       };
 
       context = gsap.context(() => {
-        createScrollTimeline(section, duration, (progress) => {
+        createScrollTimeline(section, headline, duration, (progress) => {
           const nextTime = Math.min(duration, Math.max(0, progress * duration));
 
           if (Math.abs(nextTime - lastTargetTime) >= MINIMUM_SEEK_DELTA || nextTime === 0 || nextTime === duration) {
@@ -277,24 +286,15 @@ export default function ScrollVideoHero() {
         preload="auto"
         aria-hidden="true"
       />
+      {/* Opening headline: fades out as the video starts to scrub (see createScrollTimeline). */}
       <div
-        className="pointer-events-none absolute bottom-7 left-1/2 z-10 -translate-x-1/2 text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.55)] sm:bottom-10"
-        aria-hidden="true"
+        ref={headlineRef}
+        className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.38)_0%,rgba(0,0,0,0.16)_45%,rgba(0,0,0,0)_70%)] px-6 text-center text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.45)]"
       >
-        <svg viewBox="0 0 120 120" className="h-28 w-28 sm:h-32 sm:w-32">
-          <defs>
-            <path id="scroll-to-discover-arc" d="M 20.53 92.36 A 42 42 0 1 1 99.47 92.36" fill="none" />
-          </defs>
-          <text className="fill-current font-display text-[11px] tracking-[0.08em]">
-            <textPath href="#scroll-to-discover-arc" startOffset="50%" textAnchor="middle">
-              SCROLL TO DISCOVER
-            </textPath>
-          </text>
-          <circle cx="60" cy="80" r="28" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.8" />
-          <circle cx="60" cy="62" r="2.5" fill="currentColor">
-            <animate attributeName="cy" values="62;98;62" dur="1.8s" repeatCount="indefinite" />
-          </circle>
-        </svg>
+        <h1 className="font-display text-5xl leading-[1.05] sm:text-6xl lg:text-[5.5rem]">Walk into marble</h1>
+        <p className="mt-4 font-sans text-sm uppercase tracking-[0.18em] text-white/85 sm:mt-6 sm:text-base">
+          Scroll to step inside
+        </p>
       </div>
     </section>
   );

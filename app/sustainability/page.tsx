@@ -75,8 +75,8 @@ export default function SustainabilityPage() {
               <div className="relative aspect-[3/4] overflow-hidden lg:w-[89%]">
                 <div data-parallax className="absolute inset-x-0 -inset-y-[8%]">
                   <Image
-                    src="/images/home/hall-window.jpg"
-                    alt="Sunlit hallway finished in large porcelain slabs"
+                    src="/images/sustainability/intro-taj-mahal.jpg"
+                    alt="Sunlit café with palms and Taj Mahal porcelain walls"
                     fill
                     priority
                     sizes="(min-width: 1024px) 35vw, 100vw"
@@ -171,7 +171,7 @@ export default function SustainabilityPage() {
             </ul>
           </section>
 
-          {/* People: a statement beside a texture close-up. */}
+          {/* People: a statement beside a slab close-up. */}
           <section className="mt-24 grid items-center gap-10 lg:mt-40 lg:grid-cols-12 lg:gap-x-4">
             <div data-fade className="flex flex-col gap-6 lg:col-span-5 lg:col-start-2">
               <p className={eyebrow}>People</p>
@@ -184,8 +184,8 @@ export default function SustainabilityPage() {
               <div className="relative aspect-[3/4] overflow-hidden">
                 <div data-parallax className="absolute inset-x-0 -inset-y-[8%]">
                   <Image
-                    src="/textures/calacatta.webp"
-                    alt="Close-up of Calacatta marble-look porcelain"
+                    src="/images/sustainability/people-calacatta-ultra.jpg"
+                    alt="Blossom branch over a Calacatta Ultra slab"
                     fill
                     sizes="(min-width: 1024px) 24vw, 100vw"
                     className="object-cover"

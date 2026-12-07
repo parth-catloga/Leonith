@@ -5,11 +5,12 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 
 const slides = [
-  { src: "/images/home/kitchen-island.jpg", alt: "Kitchen island in a Leonith slab" },
-  { src: "/images/home/hall-stair.jpg", alt: "Staircase hall with Leonith surfaces" },
-  { src: "/images/home/kitchen-dining.jpg", alt: "Open kitchen and dining room" },
-  { src: "/images/home/hall-corridor.jpg", alt: "Corridor finished in large-format slabs" },
-  { src: "/images/home/kitchen-detail.jpg", alt: "Close view of a kitchen countertop" },
+  { src: "/images/about/lobby-calacutta-borghini.jpg", alt: "Hotel lobby with Calacutta Borghini book-matched walls and floor" },
+  { src: "/images/about/kitchen-calacutta-luxe.jpg", alt: "Kitchen island clad in Calacutta Luxe" },
+  { src: "/images/about/bedroom-lithic-antracite.jpg", alt: "Bedroom with Lithic Antracite wall panels and floor" },
+  { src: "/images/about/bathroom-lithic-latte.jpg", alt: "Bathroom finished in Lithic Latte slabs" },
+  { src: "/images/about/cafe-taj-mahal.jpg", alt: "Café with Taj Mahal walls" },
+  { src: "/images/about/office-statuario-natural.jpg", alt: "Office with a Statuario Natural feature wall" },
 ];
 
 const SLIDE_DURATION = 4000;
@@ -68,8 +69,7 @@ export default function AboutSlideshow() {
             alt={slide.alt}
             fill
             sizes="(min-width: 1024px) 60vw, 100vw"
-            // The stills have thin dark bars at their top and bottom edges.
-            className={`scale-[1.03] object-cover transition-opacity duration-1000 ${
+            className={`object-cover transition-opacity duration-1000 ${
               index === activeSlide ? "opacity-100" : "opacity-0"
             }`}
             aria-hidden={index !== activeSlide}

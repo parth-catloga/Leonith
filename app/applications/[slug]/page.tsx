@@ -92,7 +92,7 @@ async function ApplicationContent({ params }: { params: Params }) {
             <div className="relative aspect-[4/3] overflow-hidden">
               <div data-parallax className="absolute inset-x-0 -top-[8%] h-[116%]">
                 <Image
-                  src={application.image}
+                  src={application.heroImage ?? application.image}
                   alt={application.title}
                   fill
                   priority
