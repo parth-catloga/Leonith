@@ -1,5 +1,19 @@
-// Slab images use the procedural marble textures until real design photography is supplied.
-export const sizeRanges = [
+// A slab image shows its photo when it has a `src`; until then it falls back to the
+// procedural marble texture. Photos live in public/images/sizes/.
+type SlabImage = { texture: string; caption: string; src?: string };
+
+export function slabImageUrl(image: SlabImage) {
+  return image.src ?? `/textures/${image.texture}.webp`;
+}
+
+export const sizeRanges: {
+  title: string;
+  thickness: string;
+  nsfCertified?: boolean;
+  comingSoon?: boolean;
+  description: string;
+  images: SlabImage[];
+}[] = [
   {
     title: "1600 × 3200 mm",
     thickness: "12 mm thick",
@@ -7,7 +21,7 @@ export const sizeRanges = [
     description:
       "Our largest format. One slab covers a countertop, a wall or a floor with almost no joints, so the stone reads uninterrupted.",
     images: [
-      { texture: "calacatta", caption: "Calacatta Borghini · Polished" },
+      { texture: "calacatta", src: "/images/sizes/1600x3200.webp", caption: "Calacatta Borghini · Polished" },
     ],
   },
   {
@@ -16,7 +30,7 @@ export const sizeRanges = [
     description:
       "Ultra-thin and light. Textured metal, stone and wood looks that clad large surfaces with minimal weight.",
     images: [
-      { texture: "emperador", caption: "Ferro Corten · Rustic matt" },
+      { texture: "emperador", src: "/images/sizes/1200x3000.webp", caption: "Ferro Corten · Rustic matt" },
     ],
   },
   {
@@ -25,7 +39,7 @@ export const sizeRanges = [
     description:
       "Long, narrow slabs that run the full length of a kitchen countertop or a staircase in one piece.",
     images: [
-      { texture: "nero", caption: "Marquina Nero · Polished" },
+      { texture: "nero", src: "/images/sizes/800x3000.webp", caption: "Marquina Nero · Polished" },
     ],
   },
   {
@@ -34,7 +48,7 @@ export const sizeRanges = [
     description:
       "Our most compact slab, for kitchen countertops and staircases, including terrazzo looks and carved relief surfaces.",
     images: [
-      { texture: "travertine", caption: "Saga Barley · Polished and matt" },
+      { texture: "travertine", src: "/images/sizes/800x2400.webp", caption: "Saga Barley · Polished and matt" },
     ],
   },
   {

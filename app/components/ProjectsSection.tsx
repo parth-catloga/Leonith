@@ -5,12 +5,12 @@ import Link from "next/link";
 import { useState } from "react";
 import CtaButton from "@/components/ui/cta-button";
 import StoryStack from "./StoryStack";
-import { projectHref, projects } from "./projects";
+import { projectHref, type Project } from "./projects";
 
 // Desktop: the interaction the applications list had (modelled on for-living.it/services), faded rows
 // that sharpen on hover while the project photo appears, fixed in the middle of the left half of the screen.
 // Phones and tablets: the same card stack as the application pages, where scrolling flicks each card away.
-export default function ProjectsSection() {
+export default function ProjectsSection({ projects }: { projects: Project[] }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const featured = projects.slice(0, 4);
 

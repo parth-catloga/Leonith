@@ -44,8 +44,8 @@ export default function ApplicationsPage() {
             <div data-fade className="lg:col-span-5">
               <div className="lg:w-[89%]">
                 <ParallaxPhoto
-                  src="/images/home/hall-window.jpg"
-                  alt="Bright hallway finished in large porcelain slabs"
+                  src="/images/applications/intro-michaelangelo-rust.jpg"
+                  alt="Arched kitchen nook clad in Michaelangelo Rust slabs"
                   sizes="(min-width: 1024px) 35vw, 100vw"
                   priority
                 />

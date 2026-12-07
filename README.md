@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Leonith website
 
-## Getting Started
+Next.js site for Leonith large-format porcelain slabs, with an admin panel at `/admin` for
+products (and their collections), projects and contact-form enquiries.
 
-First, run the development server:
+## What the admin panel manages
+
+| Area | Where it shows on the site |
+| --- | --- |
+| **Products**: name, collection, finish, size, thickness, uses, photo, shown/hidden | `/collection` grid and filters, `/collection/<name>` pages |
+| **Collections**: pick one or type a new name in a product's Collection field; one with no products left is removed automatically | The Collection filter |
+| **Projects**: details, brief paragraphs, cover photo, gallery (reorder/remove), order, shown/hidden | `/projects`, `/projects/<name>`, first four on `/about` |
+| **Enquiries**: every contact-form message, New/Read/Archived, CSV export | Saved from `/contact`; each one is also emailed to `ENQUIRY_EMAIL_TO` |
+
+The 3D showroom keeps its own fixed slab list (`app/components/slabs.ts`).
+
+## Local development
+
+You need Node 20.12+ and MySQL 8.
 
 ```bash
+cp .env.example .env.local          # then fill it in (see the comments in the file)
+npm install
+npm run db:migrate                  # creates the tables
+npm run db:seed                     # copies the current products and projects into the database
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Make the admin password hash for `.env.local` with:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run hash-password -- "a long password"
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Then open http://localhost:3000/admin.
 
-## Learn More
+Changing the database structure: edit `lib/db/schema.ts`, run `npm run db:generate` to write a
+migration into `drizzle/`, commit it, and run `npm run db:migrate`.
 
-To learn more about Next.js, take a look at the following resources:
+## Deploying on Hostinger (Node.js app + MySQL)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. **Database:** in hPanel → Databases, create a MySQL database and user. Note the host, name,
+   user and password.
+2. **Uploads folder:** create a folder outside the app, e.g. `/home/<user>/leonith-uploads`.
+   Uploaded photos live there, so redeploying the app never deletes them. Include it in backups.
+3. **Environment variables:** in the Node.js app settings, add everything listed in
+   `.env.example`:
+   - `DATABASE_URL`, `UPLOAD_DIR`
+   - `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`
+   - `ENQUIRY_EMAIL_TO`, `SITE_URL`
+   - SMTP: `smtp.hostinger.com`, port `465`, and the mailbox's address and password.
+4. **First deploy:** run these once from the app folder:
+   ```bash
+   npm ci
+   npm run db:migrate
+   npm run db:seed
+   ```
+   The build reads products and projects from the database, so it must be able to reach MySQL.
+   Then build and start:
+   ```bash
+   npm run build
+   npm start
+   ```
+5. **Later deploys:** `npm ci`, `npm run db:migrate` (only does anything when there are new
+   migrations), `npm run build`, then restart the app.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Where things are
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `lib/db/`: database tables (Drizzle ORM) and connection
+- `lib/data.ts`: cached reads for the public pages; admin changes refresh them instantly
+- `lib/auth.ts`, `lib/session.ts`, `proxy.ts`: admin login (one shared account, signed cookie)
+- `lib/uploads.ts`, `app/uploads/[...path]/route.ts`: saving and serving uploaded photos
+- `app/admin/`: the admin panel
+- `app/contact/actions.ts`, `lib/mail.ts`: saving enquiries and the alert email

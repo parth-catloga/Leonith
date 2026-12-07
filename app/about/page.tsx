@@ -6,6 +6,7 @@ import ProjectsSection from "../components/ProjectsSection";
 import ColourShiftMain from "../components/ColourShiftMain";
 import SiteNavbar from "../components/SiteNavbar";
 import { ContactFooter } from "../components/HomeSections";
+import { getProjects } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "About | Leonith",
@@ -27,29 +28,6 @@ const values = [
     text: "Consistent quality, honest advice and the right thickness for every use, so a surface lasts as well as it looks.",
   },
 ];
-
-// Leonith's story, oldest first. PLACEHOLDERS: every "20XX" year and the "XX" country count
-// still need the real facts from the Leonith team; they show with a red dotted underline until
-// replaced. The milestones themselves are drafts too: check each one before going live.
-const milestones = [
-  { year: "20XX", text: "Leonith founded in Morbi, Gujarat" },
-  { year: "20XX", text: "First 1600 × 3200 mm slabs leave the line" },
-  { year: "20XX", text: "NSF certification for kitchen countertops" },
-  { year: "Today", text: "87+ designs in four formats, delivered to XX countries" },
-];
-
-// Shows each unfilled "XX" with a red dotted underline so placeholders are easy to spot.
-function Placeholdered({ text }: { text: string }) {
-  return text.split(/(XX)/).map((part, index) =>
-    part === "XX" ? (
-      <span key={index} className="underline decoration-[#E20114] decoration-dotted underline-offset-4">
-        XX
-      </span>
-    ) : (
-      part
-    ),
-  );
-}
 
 // From the catalogue's technology page.
 const technologyIntro =
@@ -89,7 +67,8 @@ function SectionLabel({ children, id }: { children: string; id?: string }) {
 
 const bodyText = "text-sm leading-[1.4] tracking-[-0.03em]";
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const projects = await getProjects();
   return (
     <>
       <SiteNavbar />
@@ -127,46 +106,27 @@ export default function AboutPage() {
             </div>
           </section>
 
-          {/* Values on the left under their label, the story timeline on the right. */}
+          {/* Our values: the label, then the three values side by side (stacked on phones),
+              each numbered in red under a thin rule. */}
           <section
-            aria-label="Our values and story"
-            className="flex flex-col gap-20 border-t border-black/15 pb-24 pt-24 lg:flex-row lg:items-start lg:justify-between lg:gap-16 lg:pb-32"
+            aria-label="Our values"
+            className="flex flex-col gap-12 border-t border-black/15 pb-24 pt-24 lg:gap-16 lg:pb-32"
           >
-            <div className="flex w-full max-w-[480px] flex-col gap-10">
-              <SectionLabel>Our values</SectionLabel>
-              <ul className="flex flex-col gap-10">
-                {values.map((value) => (
-                  <li
-                    key={value.title}
-                    className="flex flex-col gap-4 border-b border-black/15 pb-8 last:border-b-0"
-                  >
-                    <h2 className="text-sm uppercase leading-[1.4] tracking-[0.1em]">{value.title}</h2>
-                    <p className={bodyText}>{value.text}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="flex w-full max-w-[480px] flex-col gap-10">
-              <SectionLabel>Our story</SectionLabel>
-              {/* A thin line with a red dot at each milestone. */}
-              <ol className="flex flex-col gap-10 border-l border-black/15 pl-8">
-                {milestones.map((milestone) => (
-                  <li key={milestone.text} className="relative flex flex-col gap-3">
-                    <span
-                      aria-hidden="true"
-                      className="absolute -left-[calc(2rem+4.5px)] top-[5px] h-2 w-2 rounded-full bg-[#E20114]"
-                    />
-                    <p className="text-sm uppercase leading-[1.4] tracking-[0.1em] text-[#E20114]">
-                      <Placeholdered text={milestone.year} />
-                    </p>
-                    <p className={bodyText}>
-                      <Placeholdered text={milestone.text} />
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            </div>
+            <SectionLabel>Our values</SectionLabel>
+            <ol className="grid gap-10 md:grid-cols-3 md:gap-6 lg:gap-10">
+              {values.map((value, index) => (
+                <li
+                  key={value.title}
+                  className="flex flex-col gap-4 border-t border-black/15 pt-6 lg:max-w-[420px]"
+                >
+                  <span className="text-sm leading-[1.4] tracking-[0.1em] text-[#E20114]">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <h2 className="text-sm uppercase leading-[1.4] tracking-[0.1em]">{value.title}</h2>
+                  <p className={bodyText}>{value.text}</p>
+                </li>
+              ))}
+            </ol>
           </section>
 
           {/* Technology, from the catalogue: intro beside the factory photo, then the machinery
@@ -234,7 +194,7 @@ export default function AboutPage() {
             </ul>
           </section>
 
-          <ProjectsSection />
+          <ProjectsSection projects={projects} />
         </div>
       </ColourShiftMain>
       <ContactFooter />

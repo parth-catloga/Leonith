@@ -1,5 +1,6 @@
 // Journal posts for /blog and /blog/[slug].
-// Placeholder content: the posts, dates and photos are dummies to be replaced with real articles.
+// Placeholder content: the posts and dates are dummies to be replaced with real articles.
+// Photos are Leonith room renders (originals in media/Leonith Previews).
 // In `body`, a string starting with "## " is a subheading; wrap phrases in **double asterisks** for bold.
 
 export type BlogPost = {
@@ -14,7 +15,6 @@ export type BlogPost = {
   body: string[];
 };
 
-const texture = (name: string) => `/textures/${name}.webp`;
 
 export const blogPosts: BlogPost[] = [
   {
@@ -25,8 +25,8 @@ export const blogPosts: BlogPost[] = [
     readMinutes: 6,
     excerpt:
       "Seven formats, from 800 × 2400 to 1600 × 3200 mm. Here's how to match the slab to the wall, floor or worktop so the room has as few joints as possible.",
-    image: "/images/applications/wall-cladding.jpg",
-    alt: "Living room wall clad in a single large porcelain slab",
+    image: "/images/blog/slab-size-statuario-natural.jpg",
+    alt: "Office with a floor-to-ceiling Statuario Natural slab wall",
     body: [
       "Large-format porcelain is all about **fewer joints**. The bigger the slab, the more the surface reads as one piece of stone. But bigger isn't automatically better: the right size depends on the room, the wall height and how the slab gets into the building.",
       "## Walls",
@@ -46,8 +46,8 @@ export const blogPosts: BlogPost[] = [
     readMinutes: 4,
     excerpt:
       "Two slabs, one mirrored pattern. How book-matching works, which designs suit it, and where it makes the biggest impact.",
-    image: "/images/applications/feature-walls.jpg",
-    alt: "Dining room with a black marble-look feature wall",
+    image: "/images/blog/book-matched-calacutta-borghini.jpg",
+    alt: "Hotel lobby with book-matched Calacutta Borghini walls",
     body: [
       "Book-matching takes two consecutive slabs and mirrors them along a joint, so the veining opens out like the pages of a book. The result is a **symmetrical pattern** that turns a wall into a centrepiece.",
       "## Which designs work best",
@@ -65,8 +65,8 @@ export const blogPosts: BlogPost[] = [
     readMinutes: 3,
     excerpt:
       "No sealing, no special products. A short guide to keeping countertops, floors and walls looking new for years.",
-    image: texture("calacatta"),
-    alt: "Close-up of Calacatta marble-look porcelain",
+    image: "/images/blog/care-limod-silk.jpg",
+    alt: "Kettle on a Limod Silk countertop",
     body: [
       "Porcelain is dense and **non-porous**, so stains stay on the surface instead of soaking in. That makes daily care simple.",
       "## Everyday cleaning",
@@ -85,8 +85,8 @@ export const blogPosts: BlogPost[] = [
     readMinutes: 5,
     excerpt:
       "Floors, walls, kitchen and bathrooms in a single marble look. How one family kept the whole house consistent.",
-    image: "/images/home/hall-stair.jpg",
-    alt: "Bright hallway with a staircase and continuous floor",
+    image: "/images/blog/villa-lithic-latte.jpg",
+    alt: "Bathroom with walls and floor in Lithic Latte",
     body: [
       "When this family started planning their new home, they wanted every room to feel connected. The answer was to **use one slab design throughout**.",
       "## The floors",
@@ -105,8 +105,8 @@ export const blogPosts: BlogPost[] = [
     readMinutes: 4,
     excerpt:
       "Ultra-thin porcelain goes straight over existing tiles. Less dust, less noise and a new room in days instead of weeks.",
-    image: texture("verde"),
-    alt: "Close-up of green marble-look porcelain",
+    image: "/images/blog/renovation-lithic-antracite.jpg",
+    alt: "Bedroom with Lithic Antracite wall panels",
     body: [
       "Chipping off old tiles is the noisiest, dustiest part of any renovation. Our **5 mm slabs** let you skip it.",
       "## How it works",
@@ -123,8 +123,8 @@ export const blogPosts: BlogPost[] = [
     readMinutes: 3,
     excerpt:
       "The same slab can look completely different depending on the finish. Here's how light, grip and upkeep change between them.",
-    image: "/images/home/kitchen-island.jpg",
-    alt: "Open-plan kitchen with a long island",
+    image: "/images/blog/matt-polished-calacutta-luxe.jpg",
+    alt: "Kitchen with a Calacutta Luxe island on a polished floor",
     body: [
       "Finish changes how a slab catches light, how it feels underfoot and how it shows everyday marks.",
       "## Polished",

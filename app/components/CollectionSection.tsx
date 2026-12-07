@@ -3,12 +3,29 @@
 import { gsap } from "gsap";
 import { useEffect, useRef, useState } from "react";
 import CtaButton from "@/components/ui/cta-button";
+import { finishImages } from "./finishImages";
 
+// Leonith's nine finishes, in the order of the company's finish list.
 const finishes = [
   {
-    name: "Polished & matt",
-    description: "One design, two ways to experience it: a reflective polish or a calm, low-sheen matt surface.",
-    roughness: 0.38,
+    name: "Baby Satin",
+    description: "A gentle satin sheen that sits between matt and polish for a soft, balanced appearance.",
+    roughness: 0.52,
+  },
+  {
+    name: "Bush Hammered",
+    description: "A tactile, textured finish with a stronger sense of material and visual depth.",
+    roughness: 0.94,
+  },
+  {
+    name: "Carving",
+    description: "A relief-like surface that adds crafted texture, shadow, and movement to the slab.",
+    roughness: 0.9,
+  },
+  {
+    name: "Crystal",
+    description: "A luminous finish that brings clarity and sparkle to the surface under changing light.",
+    roughness: 0.18,
   },
   {
     name: "Matt",
@@ -21,39 +38,28 @@ const finishes = [
     roughness: 0.12,
   },
   {
-    name: "Rustic matt",
-    description: "A more organic, understated finish that brings a relaxed depth to stone-inspired surfaces.",
-    roughness: 0.86,
-  },
-  {
-    name: "Bush hammered",
-    description: "A tactile, textured finish with a stronger sense of material and visual depth.",
-    roughness: 0.94,
-  },
-  {
-    name: "Carving",
-    description: "A relief-like surface that adds crafted texture, shadow, and movement to the slab.",
-    roughness: 0.9,
-  },
-  {
     name: "Posh",
     description: "A refined, smooth finish that keeps the material clean, elegant, and quietly expressive.",
     roughness: 0.28,
   },
   {
-    name: "Crystal",
-    description: "A luminous finish that brings clarity and sparkle to the surface under changing light.",
-    roughness: 0.18,
-  },
-  {
-    name: "Baby satin",
-    description: "A gentle satin sheen that sits between matt and polish for a soft, balanced appearance.",
-    roughness: 0.52,
+    name: "Rustic Matt",
+    description: "A more organic, understated finish that brings a relaxed depth to stone-inspired surfaces.",
+    roughness: 0.86,
   },
 ];
 
-// Procedural placeholders until real slab photography is supplied.
-const textures = ["calacatta", "nero", "travertine", "verde", "carrara", "emperador", "rosa"];
+// The slabs show photos of the active finish. They come from media/finishes/<finish>/ through
+// `npm run finishes:build`, keyed by the finish name in lowercase with hyphens ("Rustic Matt" ->
+// "rustic-matt"). A finish with no photos yet falls back to the procedural marble placeholders.
+const placeholderTextures = ["calacatta", "nero", "travertine", "verde", "carrara", "emperador", "rosa"].map(
+  (name) => `/textures/${name}.svg`,
+);
+const finishFolder = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const photosFor = (finishIndex: number) => {
+  const photos = finishImages[finishFolder(finishes[finishIndex].name)];
+  return photos?.length ? photos : placeholderTextures;
+};
 
 const SLAB_COUNT = 20;
 const SLAB_SIZE = { width: 3, height: 4.5, depth: 0.12 };
@@ -173,20 +179,61 @@ export default function CollectionSection() {
 
       const geometry = new THREE.BoxGeometry(SLAB_SIZE.width, SLAB_SIZE.height, SLAB_SIZE.depth);
       const textureLoader = new THREE.TextureLoader();
-      const materials = textures.map((name) => {
-        const map = textureLoader.load(`/textures/${name}.svg`);
-        map.colorSpace = THREE.SRGBColorSpace;
-        map.anisotropy = renderer.capabilities.getMaxAnisotropy();
-        return new THREE.MeshStandardMaterial({ map, roughness: 0.35 });
-      });
+      type FinishMaterials = { materials: InstanceType<typeof THREE.MeshStandardMaterial>[]; dispose: () => void };
+      // Each finish's materials, loaded the first time that finish (or its neighbour) is reached.
+      const finishMaterials = new Map<number, Promise<FinishMaterials>>();
+
+      // Every photo is used four times, as is and mirrored each way, so a finish with only a
+      // photo or two still gives neighbouring slabs different veining. The copies share one
+      // image, so the GPU holds each photo once.
+      const loadFinish = (finishIndex: number) => {
+        const cached = finishMaterials.get(finishIndex);
+        if (cached) {
+          return cached;
+        }
+        const loading = Promise.all(photosFor(finishIndex).map((url) => textureLoader.loadAsync(url))).then(
+          (photos) => {
+            const textures = [
+              [1, 1],
+              [-1, 1],
+              [1, -1],
+              [-1, -1],
+            ].flatMap(([x, y]) =>
+              photos.map((photo) => {
+                const texture = photo.clone();
+                texture.colorSpace = THREE.SRGBColorSpace;
+                texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+                texture.wrapS = THREE.RepeatWrapping;
+                texture.wrapT = THREE.RepeatWrapping;
+                texture.repeat.set(x, y);
+                return texture;
+              }),
+            );
+            const roughness = finishes[finishIndex].roughness;
+            const materials = textures.map((map) => new THREE.MeshStandardMaterial({ map, roughness }));
+            return {
+              materials,
+              dispose: () => {
+                materials.forEach((material) => material.dispose());
+                textures.forEach((texture) => texture.dispose());
+                photos.forEach((photo) => photo.dispose());
+              },
+            };
+          },
+        );
+        finishMaterials.set(finishIndex, loading);
+        return loading;
+      };
 
       // Each slab stands like a fin pointing away from the axis, so it turns
       // from a full face to a thin edge as the spiral rotates.
+      const blankMaterial = new THREE.MeshStandardMaterial({ color: 0x2a2a2a, roughness: 0.6 });
       const spiral = new THREE.Group();
       scene.add(spiral);
       const slabs = Array.from({ length: SLAB_COUNT }, (_, index) => {
         const position = (index / (SLAB_COUNT - 1) - 0.5) * 2;
-        const mesh = new THREE.Mesh(geometry, materials[index % materials.length]);
+        // Plain charcoal until the first finish's photos arrive.
+        const mesh = new THREE.Mesh(geometry, blankMaterial);
         const holder = new THREE.Group();
 
         mesh.position.x = SPIRAL_RADIUS;
@@ -197,6 +244,36 @@ export default function CollectionSection() {
 
         return { mesh, rand: seeded(index) };
       });
+
+      // Swaps the slabs to a finish once its photos have loaded, keeps the finishes either side
+      // ready for the next scroll step and frees the rest.
+      let requestedFinish = -1;
+      let displayedFinish = -1;
+      const showFinish = (finishIndex: number) => {
+        if (finishIndex === requestedFinish) {
+          return;
+        }
+        requestedFinish = finishIndex;
+        loadFinish(finishIndex).then(({ materials }) => {
+          if (cancelled || requestedFinish !== finishIndex) {
+            return;
+          }
+          // Switch every slab straight to the new finish's photos, with no transition.
+          slabs.forEach((slab, index) => {
+            slab.mesh.material = materials[index % materials.length];
+          });
+          displayedFinish = finishIndex;
+        });
+        [finishIndex - 1, finishIndex + 1]
+          .filter((index) => index >= 0 && index < finishes.length)
+          .forEach((index) => void loadFinish(index));
+        finishMaterials.forEach((loading, index) => {
+          if (Math.abs(index - finishIndex) > 1 && index !== displayedFinish) {
+            finishMaterials.delete(index);
+            loading.then(({ dispose }) => dispose());
+          }
+        });
+      };
 
       const resize = () => {
         const width = canvasHost.clientWidth;
@@ -225,10 +302,7 @@ export default function CollectionSection() {
         spiral.rotation.y = -scroll * SPIRAL_TURNS * Math.PI;
         section.style.setProperty("--progress", String(Math.min(1, Math.max(0, (1 - scroll) / 2))));
 
-        const finish = finishes[activeFinishRef.current];
-        materials.forEach((material) => {
-          material.roughness = finish.roughness;
-        });
+        showFinish(activeFinishRef.current);
 
         const now = Date.now();
         for (const { mesh, rand } of slabs) {
@@ -271,10 +345,9 @@ export default function CollectionSection() {
           cancelAnimationFrame(animationFrame);
         }
         geometry.dispose();
-        materials.forEach((material) => {
-          material.map?.dispose();
-          material.dispose();
-        });
+        blankMaterial.dispose();
+        finishMaterials.forEach((loading) => loading.then(({ dispose }) => dispose()));
+        finishMaterials.clear();
         environment.dispose();
         environmentGenerator.dispose();
         renderer.dispose();

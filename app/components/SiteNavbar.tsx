@@ -8,7 +8,7 @@ import SocialLinks from "./SocialLinks";
 import { contactLink, navigationLinks } from "./navLinks";
 
 const menuLinkClass =
-  "group flex w-fit items-center gap-4 whitespace-nowrap font-display text-[1.6rem] font-normal uppercase tracking-[-0.02em] text-zinc-950 transition-opacity hover:opacity-50 sm:text-5xl lg:text-[1.8rem] xl:text-[2.4rem] 2xl:text-[3rem]";
+  "group flex w-fit items-center gap-4 whitespace-nowrap font-display text-[length:clamp(1.25rem,min(5vh,7vw),3rem)] font-normal uppercase leading-[1.1] tracking-[-0.02em] text-zinc-950 transition-opacity hover:opacity-50";
 
 // Pages that open on a dark full-screen hero, where the bar starts clear.
 const HERO_PAGES = ["/", "/about"];
@@ -122,7 +122,7 @@ export default function SiteNavbar() {
 
       <div
         id="site-menu"
-        className={`fixed inset-0 z-40 overflow-hidden ${
+        className={`fixed inset-0 z-40 overflow-y-auto overflow-x-hidden ${
           isMenuOpen ? "pointer-events-auto" : "pointer-events-none"
         }`}
         aria-hidden={!isMenuOpen}
@@ -142,12 +142,12 @@ export default function SiteNavbar() {
         </div>
 
         <div
-          className={`relative grid min-h-svh grid-rows-[1fr_auto] px-6 pb-10 pt-28 transition-all duration-500 ease-out sm:px-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(20rem,1.1fr)] lg:grid-rows-1 lg:px-14 lg:pb-14 lg:pt-32 ${
+          className={`relative grid min-h-full grid-rows-[1fr_auto] px-6 pb-[clamp(1.5rem,6vh,2.5rem)] pt-[clamp(5.5rem,15vh,7rem)] transition-all duration-500 ease-out sm:px-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(20rem,1.1fr)] lg:grid-rows-1 lg:px-14 lg:pb-[clamp(1.5rem,7vh,3.5rem)] lg:pt-[clamp(6rem,16vh,8rem)] ${
             isMenuOpen ? "translate-y-0 opacity-100 delay-200" : "-translate-y-8 opacity-0"
           }`}
         >
           <div className="flex flex-col justify-between lg:pr-16">
-            <div className="flex flex-col gap-4 sm:gap-6">
+            <div className="flex flex-col gap-[clamp(0.25rem,1.5vh,1.5rem)]">
               {navigationLinks.map((link) => (
                 <a
                   key={link.href}
@@ -157,7 +157,7 @@ export default function SiteNavbar() {
                   onClick={closeMenu}
                 >
                   {link.label}
-                  <span className="text-2xl opacity-0 transition-all duration-300 group-hover:translate-x-2 group-hover:opacity-100 sm:text-3xl">→</span>
+                  <span className="text-[0.8em] leading-none opacity-0 transition-all duration-300 group-hover:translate-x-2 group-hover:opacity-100">→</span>
                 </a>
               ))}
               <a
@@ -167,11 +167,11 @@ export default function SiteNavbar() {
                 onClick={closeMenu}
               >
                 {contactLink.label}
-                <span className="text-2xl opacity-0 transition-all duration-300 group-hover:translate-x-2 group-hover:opacity-100 sm:text-3xl">→</span>
+                <span className="text-[0.8em] leading-none opacity-0 transition-all duration-300 group-hover:translate-x-2 group-hover:opacity-100">→</span>
               </a>
             </div>
 
-            <div className="mt-12 flex items-center justify-between border-t border-zinc-200 pt-5 text-xs font-medium uppercase tracking-[0.14em] text-zinc-500">
+            <div className="mt-[clamp(1.5rem,5vh,3rem)] flex items-center justify-between border-t border-zinc-200 pt-5 text-xs font-medium uppercase tracking-[0.14em] text-zinc-500">
               <span>Follow US</span>
               <SocialLinks tabIndex={isMenuOpen ? 0 : -1} />
             </div>

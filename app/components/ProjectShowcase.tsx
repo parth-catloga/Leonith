@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import CtaButton from "@/components/ui/cta-button";
-import { sizeRanges, type SizeRange } from "./sizeRanges";
+import { sizeRanges, slabImageUrl, type SizeRange } from "./sizeRanges";
 import { whatsappLink } from "./contactDetails";
 
 function whatsappEnquiryLink(range: SizeRange) {
@@ -124,14 +124,8 @@ function MobileRangeSlider() {
                   role="img"
                   aria-label={image.caption}
                   className="absolute inset-0 bg-cover bg-center"
-                  style={{ backgroundImage: `url(/textures/${image.texture}.webp)` }}
+                  style={{ backgroundImage: `url(${slabImageUrl(image)})` }}
                 />
-                <figcaption className="absolute inset-x-4 bottom-4 flex justify-between gap-4 text-xs uppercase tracking-[0.14em] text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.5)]">
-                  <span>{image.caption}</span>
-                  <span>
-                    {index + 1} / {count}
-                  </span>
-                </figcaption>
               </figure>
             );
           })}
@@ -260,7 +254,7 @@ export default function ProjectShowcase() {
                             role="img"
                             aria-label={image.caption}
                             className="absolute inset-0 bg-cover bg-center lg:-translate-x-[calc(var(--reveal)*(50%+1rem))] lg:will-change-transform"
-                            style={{ backgroundImage: `url(/textures/${image.texture}.webp)` }}
+                            style={{ backgroundImage: `url(${slabImageUrl(image)})` }}
                           />
                         </div>
                       ) : (
@@ -268,14 +262,9 @@ export default function ProjectShowcase() {
                           role="img"
                           aria-label={image.caption}
                           className="absolute inset-0 bg-cover bg-center"
-                          style={{ backgroundImage: `url(/textures/${image.texture}.webp)` }}
+                          style={{ backgroundImage: `url(${slabImageUrl(image)})` }}
                         />
                       )}
-                      <figcaption className="absolute inset-x-4 bottom-4 flex justify-end text-xs uppercase tracking-[0.14em] text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.5)]">
-                        <span>
-                          {imageIndex + 1} / {range.images.length}
-                        </span>
-                      </figcaption>
                     </figure>
                     {/* Holds the first image in place while it narrows to its column. */}
                     {expandsFromFullWidth && <div className="hidden h-[60svh] lg:block" aria-hidden="true" />}
