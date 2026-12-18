@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leonith showroom — interior blueprint</title>
+<style>
+  :root {
+    --ink: #0d2a4a;
+    --paper: #123a63;
+    --line: #e8f1ff;
+    --dim: rgba(232, 241, 255, 0.55);
+    --faint: rgba(232, 241, 255, 0.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--line);
+    font: 14px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  main { max-width: 1380px; margin: 0 auto; padding: 32px 28px 60px; }
+  header.top { display: flex; justify-content: space-between; align-items: end; gap: 24px; border-bottom: 1px solid var(--dim); padding-bottom: 14px; }
+  header.top h1 { margin: 0; font-size: 26px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; }
+  header.top p { margin: 4px 0 0; color: var(--dim); }
+  .stamp { text-align: right; color: var(--dim); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; }
+  .stamp b { color: var(--line); font-size: 15px; }
+  .sheet { background: var(--paper); border: 1px solid var(--dim); margin-top: 22px; padding: 18px; position: relative; }
+  .sheet h2 { margin: 0 0 10px; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; }
+  .sheet h2 span { color: var(--dim); font-weight: 400; }
+  svg text { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; fill: var(--line); }
+  .grid2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; }
+  @media (max-width: 1000px) { .grid2 { grid-template-columns: 1fr; } }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid rgba(232,241,255,0.18); vertical-align: top; }
+  th { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); font-weight: 500; }
+  td.n { text-align: right; font-weight: 600; }
+  tfoot td { border-top: 1px solid var(--line); border-bottom: none; font-weight: 600; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; }
+  .num { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line); font-size: 11px; margin-right: 6px; }
+  ul.notes { margin: 0; padding-left: 18px; }
+  ul.notes li { margin: 0 0 7px; }
+  .muted { color: var(--dim); }
+  /* Header (signage band) mock-ups */
+  .bands { display: grid; gap: 12px; }
+  .band { position: relative; display: flex; align-items: center; gap: 22px; background: #0b0b0c; color: #f4efe7; height: 92px; padding: 0 26px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,0.12) inset; }
+  .band::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--accent); }
+  .band .logo { height: 34px; flex-shrink: 0; }
+  .band .rule { width: 1px; height: 46px; background: rgba(255,255,255,0.3); }
+  .band .size { font: 600 40px/1 "Helvetica Neue", Arial, sans-serif; letter-spacing: 0.02em; white-space: nowrap; }
+  .band .size small { font-size: 17px; letter-spacing: 0.14em; margin-left: 6px; opacity: 0.75; }
+  .band .meta { margin-left: auto; text-align: right; font: 12px/1.5 "Helvetica Neue", Arial, sans-serif; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.8; white-space: nowrap; }
+  .types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  @media (max-width: 1000px) { .types { grid-template-columns: 1fr; } }
+  .type { border: 1px dashed var(--dim); padding: 12px; }
+  .type b { display: block; margin-bottom: 4px; letter-spacing: 0.08em; text-transform: uppercase; font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div>
+      <h1>Leonith virtual showroom · Interior blueprint</h1>
+      <p>Floor plan by size, tiles per display, and the branding headers that tell you where every size is.</p>
+    </div>
+    <div class="stamp">Sheet <b>01</b> · Draft A<br>Scale 1 : 100 (grid 1 m)<br>Inside ≈ 21.4 × 13.4 m · ≈ 287 m²</div>
+  </header>
+
+  <section class="sheet">
+    <h2>A · Floor plan <span>— entrance at the bottom, as you walk in</span></h2>
+    <svg id="plan" viewBox="0 0 1345 760" width="100%" role="img" aria-label="Showroom floor plan"></svg>
+  </section>
+
+  <div class="grid2">
+    <section class="sheet">
+      <h2>B · Displays and tiles <span>— from the highlighted sheet rows</span></h2>
+      <table>
+        <thead><tr><th>Zone</th><th>Size · thickness</th><th>Display</th><th>Where</th><th class="n">Tiles</th></tr></thead>
+        <tbody id="rows"></tbody>
+        <tfoot><tr><td colspan="4">Total on display (61 designs; the 9 designs of 800 × 3000 also hang on 800 × 3200)</td><td class="n">70</td></tr></tfoot>
+      </table>
+    </section>
+
+    <section class="sheet">
+      <h2>C · How the plan works</h2>
+      <ul class="notes">
+        <li><b>One central aisle</b> (3 m wide) runs from the glass doors straight to the 1600 × 3200 hero wall, so the biggest slabs are the first thing you see.</li>
+        <li><b>Left side = walls and fixed displays</b>: 1200 × 3000 book in the left window (seen from outside too), 1200 × 2400 gallery along the left wall, 800 × 3000 towers by the aisle.</li>
+        <li><b>Right side = countertop sizes and wing wall</b>: 800 × 3200 A-frames by the aisle, 800 × 2400 pull-out cabinet with a kitchen-island vignette, 1200 × 2780 wing wall on the right wall.</li>
+        <li><b>Front right</b> (the solid wall behind the outside sizes sign) is the consultation lounge and sample bar — no window, so it is a quiet corner.</li>
+        <li>Every walkway is at least 1.8 m; leaves, frames and towers have their swing or pull-out space drawn dashed so nothing collides.</li>
+        <li>Each zone keeps its own colour on the plan, the header accent line and the floor inlay, so the same colour means the same size everywhere.</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="sheet">
+    <h2>D · Branding headers <span>— one per display, above the slabs, visible from anywhere in the room</span></h2>
+    <div class="bands" id="bands"></div>
+    <div class="types">
+      <div class="type"><b>Wall fascia + blade</b>For wall displays (hero wall, gallery, wing wall): a long band along the wall, plus a double-sided blade sign sticking out from the wall so you can read it looking down the room.</div>
+      <div class="type"><b>Hanging lantern</b>For displays in the middle of the floor (book, towers, A-frames, cabinet): a 4-sided box hung from the ceiling with the size on all four faces — readable from every direction.</div>
+      <div class="type"><b>Floor inlay + entrance directory</b>A colour strip and size code set in the floor at each zone, and a totem by the door with this map, so visitors pick a size before they walk in.</div>
+    </div>
+  </section>
+
+  <section class="sheet">
+    <h2>E · Section through the room <span>— why the headers are never hidden</span></h2>
+    <svg id="section" viewBox="0 0 1300 330" width="100%" role="img" aria-label="Section showing header heights"></svg>
+  </section>
+</main>
+
+<script>
+// ---- Data: every display, in metres. x: −10.7 (left wall) … 10.7 (right wall);
+// y: 0 (glass line) … 13.4 (back wall). Built from the highlighted sheet rows.
+const zones = [
+  { n: 1, size: "1600 × 3200", t: "12 mm", tiles: 11, color: "#f2c46b", display: "Hero wall + sliding racks", where: "Back wall, end of the aisle",
+    detail: "3 slabs flat on the wall + 2 ceiling-rail bays of 4 that slide forward", header: "Fascia 12 m + blade", lx: 0, ly: 11.0 },
+  { n: 2, size: "1200 × 3000", t: "5 mm", tiles: 8, color: "#7fd6c8", display: "Swing-leaf book", where: "Left window (seen from outside)",
+    detail: "8 leaves on one hinged post, turn like pages", header: "Hanging lantern", lx: -8.2, ly: 4.25 },
+  { n: 3, size: "1200 × 2400", t: "9 mm", tiles: 15, color: "#9db8ff", display: "Gallery wall + partition", where: "Left wall",
+    detail: "7 on the left wall + double-sided partition 4 + 4", header: "Fascia + blade", lx: -8.7, ly: 12.2 },
+  { n: 4, size: "800 × 3000", t: "15 mm", tiles: 9, color: "#ff9f80", display: "Rotating towers", where: "Left of the aisle",
+    detail: "3 three-sided towers × 3 slabs, turn by hand", header: "Hanging lantern", lx: -4.0, ly: 3.15 },
+  { n: 5, size: "800 × 3200", t: "15 mm", tiles: 9, color: "#f28fbf", display: "A-frame racks", where: "Right of the aisle",
+    detail: "5 double-sided A-frames: 9 slabs + 1 Leonith info face", header: "Hanging lantern", lx: 3.55, ly: 2.85 },
+  { n: 6, size: "800 × 2400", t: "15 mm", tiles: 7, color: "#b9e27a", display: "Pull-out cabinet", where: "Right middle, with kitchen island",
+    detail: "7 frames that pull out sideways; island shows it as a countertop", header: "Hanging lantern", lx: 7.45, ly: 4.6 },
+  { n: 7, size: "1200 × 2780", t: "6 mm", tiles: 11, color: "#c9a3ff", display: "Wing wall", where: "Right wall",
+    detail: "2 hinged posts with 6 + 5 leaves that flip like posters", header: "Fascia + blade", lx: 7.9, ly: 11.5 },
+];
+
+const W = 21.4, D = 13.4, S = 44, OX = 90, OY = 70;            // metres → px
+const X = (x) => OX + (x + W / 2) * S;
+const Y = (y) => OY + (D - y) * S;
+const NS = "http://www.w3.org/2000/svg";
+const plan = document.getElementById("plan");
+const el = (tag, attrs, parent = plan, text) => {
+  const node = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text != null) node.textContent = text;
+  parent.appendChild(node);
+  return node;
+};
+const line = (x1, y1, x2, y2, a = {}) => el("line", { x1: X(x1), y1: Y(y1), x2: X(x2), y2: Y(y2), stroke: "#e8f1ff", "stroke-width": 1.4, ...a });
+const rect = (x0, y0, x1, y1, a = {}) => el("rect", { x: X(Math.min(x0, x1)), y: Y(Math.max(y0, y1)), width: Math.abs(x1 - x0) * S, height: Math.abs(y1 - y0) * S, fill: "none", stroke: "#e8f1ff", "stroke-width": 1.4, ...a });
+const label = (x, y, text, a = {}) => el("text", { x: X(x), y: Y(y), "font-size": 11, "text-anchor": "middle", ...a }, plan, text);
+const zone = (n) => zones[n - 1];
+const fillOf = (n, o = 0.28) => zone(n).color + Math.round(o * 255).toString(16).padStart(2, "0");
+
+// Grid
+for (let x = -10; x <= 10; x++) line(x, 0, x, D, { stroke: "rgba(232,241,255,0.07)", "stroke-width": 1 });
+for (let y = 1; y < D; y++) line(-W / 2, y, W / 2, y, { stroke: "rgba(232,241,255,0.07)", "stroke-width": 1 });
+
+// Aisle and lobby
+rect(-1.5, 0, 1.5, 11.6, { fill: "rgba(232,241,255,0.05)", stroke: "none" });
+label(0, 6.2, "CENTRAL AISLE 3.0 m", { "font-size": 10, fill: "rgba(232,241,255,0.55)", transform: `rotate(-90 ${X(0)} ${Y(6.2)})` });
+el("circle", { cx: X(0), cy: Y(1.5), r: 0.75 * S, fill: "none", stroke: "rgba(232,241,255,0.5)", "stroke-dasharray": "3 4" });
+label(0, 1.42, "LOGO INLAY", { "font-size": 9 });
+
+// Walls (0.3 m)
+const wall = { fill: "#e8f1ff", stroke: "none" };
+rect(-W / 2 - 0.3, D, W / 2 + 0.3, D + 0.3, wall);                // back
+rect(-W / 2 - 0.3, -0.15, -W / 2, D + 0.3, wall);                 // left
+rect(W / 2, -0.15, W / 2 + 0.3, D + 0.3, wall);                   // right
+// Front: thin end wall, left window, pillar, door bay, solid right wall
+rect(-W / 2 - 0.3, -0.15, -10.4, 0.15, wall);
+rect(-5.9, -0.15, -4.3, 0.15, wall);
+rect(4.3, -0.15, W / 2 + 0.3, 0.15, wall);
+for (const [a, b] of [[-10.4, -5.9], [-4.3, -1.2], [1.2, 4.3]]) {
+  line(a, 0, b, 0, { "stroke-width": 1 }); line(a, -0.08, b, -0.08, { "stroke-width": 1 });
+}
+// Double doors with swings
+for (const s of [-1, 1]) {
+  const hx = s * 1.2;
+  line(hx, 0, hx, 1.2, { "stroke-width": 1.2 });
+  el("path", { d: `M ${X(hx)} ${Y(1.2)} A ${1.2 * S} ${1.2 * S} 0 0 ${s < 0 ? 1 : 0} ${X(0)} ${Y(0)}`, fill: "none", stroke: "rgba(232,241,255,0.5)", "stroke-dasharray": "3 3" });
+}
+label(0, -0.75, "ENTRANCE · GLASS DOORS", { "font-size": 11, "font-weight": 600 });
+label(-8.15, -0.75, "WINDOW", { "font-size": 10, fill: "rgba(232,241,255,0.6)" });
+label(7.6, -0.75, "SOLID WALL (SIZES SIGN OUTSIDE)", { "font-size": 10, fill: "rgba(232,241,255,0.6)" });
+// Porch outline (outside)
+rect(-11.3, -2.15, 11.3, -0.15, { stroke: "rgba(232,241,255,0.35)", "stroke-dasharray": "6 5", "stroke-width": 1 });
+label(-9.9, -1.75, "COVERED PORCH", { "font-size": 9, fill: "rgba(232,241,255,0.45)" });
+
+// ---- Zone footprints (soft colour) then the displays themselves
+const pad = (n, x0, y0, x1, y1) => rect(x0, y0, x1, y1, { fill: fillOf(n, 0.16), stroke: zone(n).color, "stroke-width": 1, "stroke-dasharray": "2 3", rx: 4 });
+
+// 1 · 1600×3200 hero wall + sliding bays
+pad(1, -6.4, 11.4, 6.4, 13.4);
+for (let i = 0; i < 3; i++) rect(-2.45 + i * 1.65, 13.22, -2.45 + i * 1.65 + 1.6, 13.4, { fill: zone(1).color, stroke: "none" });
+for (const s of [-1, 1]) {
+  const x0 = s < 0 ? -6.0 : 3.4;
+  for (let i = 0; i < 4; i++) {
+    const x = x0 + 0.35 + i * 0.6;
+    rect(x - 0.04, 11.8, x + 0.04, 13.4, { fill: zone(1).color, stroke: "none" });
+  }
+  line(x0, 11.62, x0 + 2.6, 11.62, { stroke: zone(1).color, "stroke-dasharray": "5 4", "stroke-width": 1 });
+  label(x0 + 1.3, 11.15, "4 SLIDE FORWARD", { "font-size": 9, fill: zone(1).color });
+}
+label(0, 12.62, "3 ON WALL", { "font-size": 9, fill: zone(1).color });
+
+// 2 · 1200×3000 swing-leaf book, by the left window
+pad(2, -9.75, 0.8, -6.65, 3.95);
+el("circle", { cx: X(-8.2), cy: Y(2.35), r: 1.25 * S, fill: "none", stroke: zone(2).color, "stroke-dasharray": "3 4" });
+for (let i = 0; i < 8; i++) {
+  const a = (Math.PI * 2 * i) / 8 + 0.2;
+  line(-8.2, 2.35, -8.2 + Math.cos(a) * 1.2, 2.35 + Math.sin(a) * 1.2, { stroke: zone(2).color, "stroke-width": 3 });
+}
+el("circle", { cx: X(-8.2), cy: Y(2.35), r: 5, fill: "#e8f1ff" });
+
+// 3 · 1200×2400 gallery: left wall + double-sided partition
+pad(3, -10.7, 4.0, -6.35, 13.0);
+for (let i = 0; i < 7; i++) rect(-10.7, 4.25 + i * 1.25, -10.52, 4.25 + i * 1.25 + 1.2, { fill: zone(3).color, stroke: "none" });
+rect(-6.92, 6.0, -6.72, 11.0, { fill: "#e8f1ff", stroke: "none" });
+for (let i = 0; i < 4; i++) for (const s of [-1, 1]) {
+  const x = s < 0 ? -7.08 : -6.72;
+  rect(x, 6.02 + i * 1.25, x + 0.16, 6.02 + i * 1.25 + 1.2, { fill: zone(3).color, stroke: "none" });
+}
+label(-8.8, 9.2, "7 ON WALL", { "font-size": 9, fill: zone(3).color });
+label(-6.82, 5.55, "4 + 4", { "font-size": 9, fill: zone(3).color });
+
+// 4 · 800×3000 rotating towers (three-sided)
+pad(4, -5.1, 3.7, -2.9, 10.4);
+for (const cy of [4.5, 7.0, 9.5]) {
+  const pts = [0, 1, 2].map((k) => { const a = Math.PI / 2 + (k * 2 * Math.PI) / 3; return `${X(-4 + Math.cos(a) * 0.5)},${Y(cy + Math.sin(a) * 0.5)}`; }).join(" ");
+  el("polygon", { points: pts, fill: fillOf(4, 0.85), stroke: "#e8f1ff", "stroke-width": 1 });
+  el("circle", { cx: X(-4), cy: Y(cy), r: 0.72 * S, fill: "none", stroke: zone(4).color, "stroke-dasharray": "2 4" });
+}
+
+// 5 · 800×3200 A-frames (double-sided)
+pad(5, 3.35, 3.3, 5.05, 10.3);
+for (const cy of [4.0, 5.4, 6.8, 8.2, 9.6]) {
+  rect(3.75, cy - 0.42, 4.65, cy + 0.42, { fill: "none", stroke: "rgba(232,241,255,0.6)", "stroke-width": 1 });
+  line(4.2, cy - 0.42, 4.2, cy + 0.42, { "stroke-width": 1 });
+  rect(3.75, cy - 0.4, 3.85, cy + 0.4, { fill: zone(5).color, stroke: "none" });
+  rect(4.55, cy - 0.4, 4.65, cy + 0.4, { fill: zone(5).color, stroke: "none" });
+}
+
+// 6 · 800×2400 pull-out cabinet + kitchen-island vignette
+pad(6, 5.95, 3.7, 8.8, 10.2);
+rect(7.0, 5.5, 7.95, 7.95, { fill: fillOf(6, 0.25), stroke: "#e8f1ff" });
+for (let i = 0; i < 7; i++) line(7.0, 5.65 + i * 0.35, 7.95, 5.65 + i * 0.35, { stroke: zone(6).color, "stroke-width": 2.5 });
+rect(6.1, 6.68, 7.0, 6.82, { fill: "none", stroke: zone(6).color, "stroke-dasharray": "3 3" });
+label(6.45, 7.05, "PULL", { "font-size": 8, fill: zone(6).color });
+rect(6.3, 8.85, 8.65, 9.85, { fill: fillOf(6, 0.5), stroke: "#e8f1ff" });
+label(7.47, 9.25, "KITCHEN ISLAND", { "font-size": 8 });
+
+// 7 · 1200×2780 wing wall: two hinged posts on the right wall
+pad(7, 9.2, 4.0, 10.7, 13.0);
+for (const [hy, n] of [[5.6, 6], [11.4, 5]]) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.PI / 2 + 0.25 + (i * (Math.PI - 0.5)) / (n - 1);
+    line(10.62, hy, 10.62 + Math.cos(a) * 1.2, hy + Math.sin(a) * 1.2, { stroke: zone(7).color, "stroke-width": 2.5 });
+  }
+  el("circle", { cx: X(10.62), cy: Y(hy), r: 4.5, fill: "#e8f1ff" });
+}
+label(9.95, 7.6, "6 LEAVES", { "font-size": 9, fill: zone(7).color });
+label(9.95, 9.75, "5 LEAVES", { "font-size": 9, fill: zone(7).color });
+
+// Lounge, sample bar, brand wall, directory totem
+rect(5.2, 0.5, 9.3, 3.3, { fill: "rgba(232,241,255,0.05)", stroke: "rgba(232,241,255,0.45)", "stroke-dasharray": "4 4" });
+el("circle", { cx: X(7.2), cy: Y(1.9), r: 0.6 * S, fill: "none", stroke: "#e8f1ff" });
+for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) rect(7.2 + dx * 0.95 - 0.25, 1.9 + dy * 0.95 - 0.25, 7.2 + dx * 0.95 + 0.25, 1.9 + dy * 0.95 + 0.25, { "stroke-width": 1 });
+label(7.25, 0.75, "CONSULTATION LOUNGE", { "font-size": 9 });
+rect(9.75, 0.45, 10.62, 3.6, { fill: "rgba(232,241,255,0.12)", stroke: "#e8f1ff" });
+label(10.18, 2.0, "SAMPLE BAR", { "font-size": 8, transform: `rotate(-90 ${X(10.18)} ${Y(2.0)})` });
+rect(7.0, 13.22, 10.5, 13.4, { fill: "#e8f1ff", stroke: "none" });
+label(8.75, 12.75, "BRAND WALL", { "font-size": 8 });
+rect(-2.95, 0.9, -2.35, 1.3, { fill: "#e8f1ff", stroke: "none" });
+label(-2.65, 1.55, "DIRECTORY", { "font-size": 8 });
+
+// ---- Branding headers (dashed white = hung above 3.9 m)
+const hdr = { fill: "none", stroke: "#ffffff", "stroke-width": 2, "stroke-dasharray": "7 4" };
+rect(-6.0, 13.0, 6.0, 13.15, hdr);                                    // hero fascia
+rect(-1.6, 12.1, 1.6, 12.35, hdr);                                    // hero blade over aisle end
+rect(-10.55, 4.3, -10.4, 13.0, hdr); rect(-10.55, 8.5, -9.4, 8.65, hdr); // gallery fascia + blade
+rect(10.4, 4.3, 10.55, 12.8, hdr); rect(9.4, 8.45, 10.55, 8.6, hdr);    // wing fascia + blade
+for (const [cx, cy] of [[-8.2, 2.35], [-4.0, 7.0], [4.2, 6.8], [7.47, 6.7]]) rect(cx - 0.6, cy - 0.6, cx + 0.6, cy + 0.6, hdr); // lanterns
+
+// Sight lines from just inside the door to every header
+for (const [tx, ty] of [[0, 13.07], [-8.2, 2.35], [-10.48, 8.6], [-4.0, 7.0], [4.2, 6.8], [7.47, 6.7], [10.48, 8.5]]) {
+  line(0, 0.4, tx, ty, { stroke: "rgba(255,255,255,0.22)", "stroke-width": 1, "stroke-dasharray": "1 5" });
+}
+el("circle", { cx: X(0), cy: Y(0.4), r: 5, fill: "#ffffff" });
+label(1.35, 0.25, "EYE", { "font-size": 8 });
+
+// Zone tags
+for (const z of zones) {
+  const g = el("g", {});
+  const w = 150, h = 34, x = X(z.lx) - w / 2, y = Y(z.ly) - h / 2;
+  el("rect", { x, y, width: w, height: h, rx: 4, fill: "#0d2a4a", stroke: z.color, "stroke-width": 1.4 }, g);
+  el("circle", { cx: x + 15, cy: y + h / 2, r: 9, fill: z.color }, g);
+  el("text", { x: x + 15, y: y + h / 2 + 4, "font-size": 11, "text-anchor": "middle", style: "fill:#0d2a4a;font-weight:700" }, g, z.n);
+  el("text", { x: x + 30, y: y + 14, "font-size": 11.5, style: "font-weight:700" }, g, z.size);
+  el("text", { x: x + 30, y: y + 27, "font-size": 9.5, style: "fill:rgba(232,241,255,0.75)" }, g, `${z.tiles} tiles · ${z.t}`);
+}
+
+// Overall dimensions
+const dim = (x1, y1, x2, y2, text, off) => {
+  line(x1, y1, x2, y2, { stroke: "rgba(232,241,255,0.6)", "stroke-width": 1 });
+  for (const [x, y] of [[x1, y1], [x2, y2]]) el("circle", { cx: X(x), cy: Y(y), r: 2.2, fill: "#e8f1ff" });
+  label((x1 + x2) / 2 + (off?.dx ?? 0), (y1 + y2) / 2 + (off?.dy ?? 0), text, { "font-size": 11, ...(off?.a ?? {}) });
+};
+dim(-W / 2, D + 0.9, W / 2, D + 0.9, "21.4 m inside", { dy: 0.2 });
+dim(W / 2 + 1.0, 0, W / 2 + 1.0, D, "13.4 m", { dx: 0.4, a: { transform: `rotate(90 ${X(W / 2 + 1.4)} ${Y(D / 2)})` } });
+
+// Legend (right column)
+const lg = el("g", { transform: "translate(1128 80)" });
+el("text", { x: 0, y: 0, "font-size": 11, style: "font-weight:700;letter-spacing:.12em" }, lg, "LEGEND");
+const items = [
+  ["solid", "Slab face on show"],
+  ["dash-white", "Header, above 3.9 m"],
+  ["dash-zone", "Zone / swing space"],
+  ["dot", "Sight line from door"],
+  ["wall", "Wall"],
+];
+items.forEach(([k, t], i) => {
+  const y = 24 + i * 26;
+  if (k === "solid") el("rect", { x: 0, y: y - 8, width: 26, height: 7, fill: "#f2c46b" }, lg);
+  if (k === "dash-white") el("rect", { x: 0, y: y - 10, width: 26, height: 10, fill: "none", stroke: "#fff", "stroke-width": 2, "stroke-dasharray": "6 3" }, lg);
+  if (k === "dash-zone") el("rect", { x: 0, y: y - 10, width: 26, height: 10, fill: "rgba(157,184,255,0.16)", stroke: "#9db8ff", "stroke-dasharray": "2 3" }, lg);
+  if (k === "dot") el("line", { x1: 0, y1: y - 5, x2: 26, y2: y - 5, stroke: "rgba(255,255,255,0.6)", "stroke-dasharray": "1 4" }, lg);
+  if (k === "wall") el("rect", { x: 0, y: y - 9, width: 26, height: 8, fill: "#e8f1ff" }, lg);
+  el("text", { x: 34, y, "font-size": 10.5 }, lg, t);
+});
+el("text", { x: 0, y: 178, "font-size": 11, style: "font-weight:700;letter-spacing:.12em" }, lg, "SIZES");
+zones.forEach((z, i) => {
+  const y = 200 + i * 24;
+  el("circle", { cx: 9, cy: y - 4, r: 8, fill: z.color }, lg);
+  el("text", { x: 9, y: y, "font-size": 10, "text-anchor": "middle", style: "fill:#0d2a4a;font-weight:700" }, lg, z.n);
+  el("text", { x: 24, y, "font-size": 10.5 }, lg, `${z.size}  ·  ${z.tiles}`);
+});
+el("text", { x: 24, y: 200 + 7 * 24 + 4, "font-size": 10.5, style: "font-weight:700" }, lg, "Total        70");
+// North-style arrow: "walk in"
+el("path", { d: "M 9 430 l 0 -40 m -7 9 l 7 -9 l 7 9", stroke: "#e8f1ff", fill: "none", "stroke-width": 1.5 }, lg);
+el("text", { x: 24, y: 415, "font-size": 10.5 }, lg, "Walk-in direction");
+
+// ---- Table
+const rows = document.getElementById("rows");
+for (const z of zones) {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<td><span class="num" style="background:${z.color};color:#0d2a4a;border-color:${z.color}">${z.n}</span></td>
+    <td><span class="sw" style="background:${z.color}"></span><b>${z.size} mm</b><br><span class="muted">${z.t}</span></td>
+    <td>${z.display}<br><span class="muted">${z.detail}</span></td>
+    <td>${z.where}<br><span class="muted">Header: ${z.header}</span></td>
+    <td class="n">${z.tiles}</td>`;
+  rows.appendChild(tr);
+}
+
+// ---- Header mock-ups
+const bands = document.getElementById("bands");
+for (const z of zones) {
+  const div = document.createElement("div");
+  div.className = "band";
+  div.style.setProperty("--accent", z.color);
+  div.innerHTML = `<img class="logo" src="../logos/leonith-logo-white.png" alt="Leonith">
+    <span class="rule"></span>
+    <span class="size">${z.size}<small>MM</small></span>
+    <span class="meta">${z.t} · ${z.display}<br>${z.tiles} designs</span>`;
+  bands.appendChild(div);
+}
+
+// ---- Section: heights of slabs, headers and eye level
+const sec = document.getElementById("section");
+const sx = (m) => 80 + m * 52, sy = (m) => 290 - m * 44;   // metres along/up
+const s = (tag, a, t) => el(tag, a, sec, t);
+s("line", { x1: sx(-0.5), y1: sy(0), x2: sx(21), y2: sy(0), stroke: "#e8f1ff", "stroke-width": 2 });
+s("line", { x1: sx(-0.5), y1: sy(5.4), x2: sx(21), y2: sy(5.4), stroke: "#e8f1ff", "stroke-width": 1, "stroke-dasharray": "8 5" });
+s("text", { x: sx(21), y: sy(5.4) - 6, "font-size": 10, "text-anchor": "end" }, "CEILING ≈ 5.4 m");
+// header band
+s("rect", { x: sx(0), y: sy(4.6), width: 21 * 52, height: 0.7 * 44, fill: "rgba(255,255,255,0.1)", stroke: "#fff", "stroke-dasharray": "7 4", "stroke-width": 1.5 });
+s("text", { x: sx(10.5), y: sy(4.25) + 4, "font-size": 11, "text-anchor": "middle", style: "font-weight:700" }, "BRANDING HEADERS · 3.9 – 4.6 m · logo + size, lit from behind");
+// slabs at true height
+const slabs = [["800×2400", 2.4, 6, 0.8], ["1200×2400", 2.4, 3, 1.2], ["1200×2780", 2.78, 7, 1.2], ["1200×3000", 3.0, 2, 1.2], ["800×3000", 3.0, 4, 0.8], ["800×3200", 3.2, 5, 0.8], ["1600×3200", 3.2, 1, 1.6]];
+let at = 0.6;
+for (const [name, h, n, w] of slabs) {
+  const z = zone(n);
+  s("rect", { x: sx(at), y: sy(h + 0.1), width: w * 52, height: h * 44, fill: z.color + "cc", stroke: "none" });
+  s("text", { x: sx(at + w / 2), y: sy(h + 0.1) - 6, "font-size": 9.5, "text-anchor": "middle" }, name);
+  at += w + 1.55;
+}
+// person and eye line
+const px = sx(19.4);
+s("circle", { cx: px, cy: sy(1.62), r: 7, fill: "none", stroke: "#fff", "stroke-width": 1.5 });
+s("line", { x1: px, y1: sy(1.48), x2: px, y2: sy(0.85), stroke: "#fff", "stroke-width": 1.5 });
+s("line", { x1: px, y1: sy(0.85), x2: px - 8, y2: sy(0), stroke: "#fff", "stroke-width": 1.5 });
+s("line", { x1: px, y1: sy(0.85), x2: px + 8, y2: sy(0), stroke: "#fff", "stroke-width": 1.5 });
+s("line", { x1: px, y1: sy(1.6), x2: sx(1), y2: sy(4.25), stroke: "rgba(255,255,255,0.5)", "stroke-dasharray": "2 5" });
+s("text", { x: sx(0.2), y: sy(5.0) + 3, "font-size": 9.5 }, "Eye level 1.6 m: every header sits above the tallest slab top (3.3 m), so nothing blocks it");
+// height ticks
+for (const h of [0, 1, 2, 3, 4, 5]) {
+  s("line", { x1: sx(-0.5), y1: sy(h), x2: sx(-0.3), y2: sy(h), stroke: "#e8f1ff" });
+  s("text", { x: sx(-0.6), y: sy(h) + 3, "font-size": 9, "text-anchor": "end" }, `${h} m`);
+}
+</script>
+</body>
+</html>

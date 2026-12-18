@@ -1,0 +1,247 @@
+{
+ "1200x2400|Alpine Oak": {
+  "src": "/tiles/alpine-oak-1200x2400.webp",
+  "width": 1024,
+  "height": 2048
+ },
+ "1200x2400|Armani Grey": {
+  "src": "/tiles/armani-grey-1200x2400.webp",
+  "width": 1024,
+  "height": 2048
+ },
+ "1200x2400|Beton Flakes Grey": {
+  "src": "/tiles/beton-flakes-grey-1200x2400.webp",
+  "width": 1024,
+  "height": 2048
+ },
+ "1200x2400|Bianco Lasa": {
+  "src": "/tiles/bianco-lasa-1200x2400.webp",
+  "width": 1024,
+  "height": 2048
+ },
+ "1200x2400|Calacutta Luxe": {
+  "src": "/tiles/calacutta-luxe-1200x2400.webp",
+  "width": 1024,
+  "height": 2048
+ },
+ "1200x2400|Gemstone Desert": {
+  "src": "/tiles/gemstone-desert-1200x2400.webp",
+  "width": 1024,
+  "height": 2048
+ },
+ "1200x2400|Omani": {
+  "src": "/tiles/omani-1200x2400.webp",
+  "width": 1024,
+  "height": 2048
+ },
+ "1200x2400|Opera Grey": {
+  "src": "/tiles/opera-grey-1200x2400.webp",
+  "width": 1024,
+  "height": 2048
+ },
+ "1200x2400|Pietra Grey": {
+  "src": "/tiles/pietra-grey-1200x2400.webp",
+  "width": 1024,
+  "height": 2048
+ },
+ "1200x2400|Statuario Platina": {
+  "src": "/tiles/statuario-platina-1200x2400.webp",
+  "width": 1024,
+  "height": 2048
+ },
+ "1200x2400|Terra Flakes": {
+  "src": "/tiles/terra-flakes-1200x2400.webp",
+  "width": 1024,
+  "height": 2048
+ },
+ "1200x2400|Travertino Traverso": {
+  "src": "/tiles/travertino-traverso-1200x2400.webp",
+  "width": 1024,
+  "height": 2048
+ },
+ "1200x2780|Black Bamboo": {
+  "src": "/tiles/black-bamboo-1200x2780.webp",
+  "width": 884,
+  "height": 2048
+ },
+ "1200x2780|Calcut Velato": {
+  "src": "/tiles/calcut-velato-1200x2780.webp",
+  "width": 1024,
+  "height": 2048
+ },
+ "1200x2780|Macchia Oro": {
+  "src": "/tiles/macchia-oro-1200x2780.webp",
+  "width": 884,
+  "height": 2048
+ },
+ "1200x2780|Mintanic Wave": {
+  "src": "/tiles/mintanic-wave-1200x2780.webp",
+  "width": 884,
+  "height": 2048
+ },
+ "1200x2780|Namib Fusie": {
+  "src": "/tiles/namib-fusie-1200x2780.webp",
+  "width": 1024,
+  "height": 2048
+ },
+ "1200x2780|Patagonia": {
+  "src": "/tiles/patagonia-1200x2780.webp",
+  "width": 884,
+  "height": 2048
+ },
+ "1200x2780|Tunisia Marquina": {
+  "src": "/tiles/tunisia-marquina-1200x2780.webp",
+  "width": 1024,
+  "height": 2048
+ },
+ "1200x2780|Viola Imperia": {
+  "src": "/tiles/viola-imperia-1200x2780.webp",
+  "width": 1024,
+  "height": 2048
+ },
+ "1200x3000|Gravel Crema": {
+  "src": "/tiles/gravel-crema-1200x3000.webp",
+  "width": 819,
+  "height": 2048
+ },
+ "1200x3000|Lirico Eikwood": {
+  "src": "/tiles/lirico-eikwood-1200x3000.webp",
+  "width": 1024,
+  "height": 2048
+ },
+ "1200x3000|Lirico Teak": {
+  "src": "/tiles/lirico-teak-1200x3000.webp",
+  "width": 1024,
+  "height": 2048
+ },
+ "1200x3000|Marble Statuario": {
+  "src": "/tiles/marble-statuario-1200x3000.webp",
+  "width": 819,
+  "height": 2048
+ },
+ "1200x3000|Marble Travertino": {
+  "src": "/tiles/marble-travertino-1200x3000.webp",
+  "width": 819,
+  "height": 2048
+ },
+ "1200x3000|Olympico": {
+  "src": "/tiles/olympico-1200x3000.webp",
+  "width": 1024,
+  "height": 2048
+ },
+ "1200x3000|Pietra Limestone": {
+  "src": "/tiles/pietra-limestone-1200x3000.webp",
+  "width": 819,
+  "height": 2048
+ },
+ "1200x3000|Solid Bianco": {
+  "src": "/tiles/solid-bianco-1200x3000.webp",
+  "width": 818,
+  "height": 2048
+ },
+ "800x2400|Apuane Statuario": {
+  "src": "/tiles/apuane-statuario-800x2400.webp",
+  "width": 682,
+  "height": 2048
+ },
+ "800x2400|Calacatta Ultra": {
+  "src": "/tiles/calacatta-ultra-800x2400.webp",
+  "width": 682,
+  "height": 2048
+ },
+ "800x2400|Light Veneer": {
+  "src": "/tiles/light-veneer-800x2400.webp",
+  "width": 546,
+  "height": 2048
+ },
+ "800x2400|Natural Pine Dark": {
+  "src": "/tiles/natural-pine-dark-800x2400.webp",
+  "width": 546,
+  "height": 2048
+ },
+ "800x2400|Rock Grey": {
+  "src": "/tiles/rock-grey-800x2400.webp",
+  "width": 682,
+  "height": 2048
+ },
+ "800x3000|Afyon White": {
+  "src": "/tiles/afyon-white-800x3000.webp",
+  "width": 546,
+  "height": 2048
+ },
+ "800x3000|Amazonite": {
+  "src": "/tiles/amazonite-800x3000.webp",
+  "width": 546,
+  "height": 2048
+ },
+ "800x3000|Marquina Nero": {
+  "src": "/tiles/marquina-nero-800x3000.webp",
+  "width": 546,
+  "height": 2048
+ },
+ "800x3000|Oak Natural": {
+  "src": "/tiles/oak-natural-800x3000.webp",
+  "width": 546,
+  "height": 2048
+ },
+ "800x3000|Pearl Cream Onyx": {
+  "src": "/tiles/pearl-cream-onyx-800x3000.webp",
+  "width": 546,
+  "height": 2048
+ },
+ "800x3000|Pietra Grey": {
+  "src": "/tiles/pietra-grey-800x3000.webp",
+  "width": 512,
+  "height": 2048
+ },
+ "800x3000|Statuario Natural": {
+  "src": "/tiles/statuario-natural-800x3000.webp",
+  "width": 512,
+  "height": 2048
+ },
+ "800x3000|Statuario Unico": {
+  "src": "/tiles/statuario-unico-800x3000.webp",
+  "width": 546,
+  "height": 2048
+ },
+ "800x3200|Afyon White": {
+  "src": "/tiles/afyon-white-800x3000.webp",
+  "width": 546,
+  "height": 2048
+ },
+ "800x3200|Amazonite": {
+  "src": "/tiles/amazonite-800x3000.webp",
+  "width": 546,
+  "height": 2048
+ },
+ "800x3200|Marquina Nero": {
+  "src": "/tiles/marquina-nero-800x3000.webp",
+  "width": 546,
+  "height": 2048
+ },
+ "800x3200|Oak Natural": {
+  "src": "/tiles/oak-natural-800x3000.webp",
+  "width": 546,
+  "height": 2048
+ },
+ "800x3200|Pearl Cream Onyx": {
+  "src": "/tiles/pearl-cream-onyx-800x3000.webp",
+  "width": 546,
+  "height": 2048
+ },
+ "800x3200|Pietra Grey": {
+  "src": "/tiles/pietra-grey-800x3000.webp",
+  "width": 512,
+  "height": 2048
+ },
+ "800x3200|Statuario Natural": {
+  "src": "/tiles/statuario-natural-800x3000.webp",
+  "width": 512,
+  "height": 2048
+ },
+ "800x3200|Statuario Unico": {
+  "src": "/tiles/statuario-unico-800x3000.webp",
+  "width": 546,
+  "height": 2048
+ }
+}

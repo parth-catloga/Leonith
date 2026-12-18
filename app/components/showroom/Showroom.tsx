@@ -7,7 +7,7 @@ import Joystick from "./Joystick";
 import Minimap from "./Minimap";
 import type { Selection, ShowroomApi } from "./scene";
 import TileDetail, { enquiryHref } from "./TileDetail";
-import { sizeByKey, sizes, type SizeKey, type Tile } from "./tiles";
+import { sizeByKey, sizes, tilesBySize, type SizeKey, type Tile } from "./tiles";
 
 const stepLabels: Record<string, [string, string]> = {
   slider: ["Previous slab", "Next slab"],
@@ -165,7 +165,7 @@ export default function Showroom() {
                         ←
                       </button>
                       <span className="w-12 text-center text-[11px] tabular-nums text-black/50">
-                        {selection.index + 1} / 30
+                        {selection.index + 1} / {tilesBySize(selection.size).length}
                       </span>
                       <button type="button" onClick={() => apiRef.current?.step(selection.size, 1)} aria-label={steps[1]} className="grid h-9 w-9 place-items-center rounded-full border border-black/15">
                         →

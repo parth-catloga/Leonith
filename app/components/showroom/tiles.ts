@@ -1,8 +1,9 @@
-import { slabs } from "../slabs";
-
 // The showroom catalogue: every Leonith size, and every tile shown on that
 // size's display. Real tiles only need an entry here and a photo in
-// /public/tiles; the displays fill themselves from this list by size.
+// media/tile-photos (scripts/showroom/tile_photos.py puts it in /public/tiles
+// and lists it in tilePhotos.json); the displays fill themselves by size.
+
+import photos from "./tilePhotos.json";
 
 export type SizeKey = "800x2400" | "800x3000" | "800x3200" | "1200x3000" | "1600x3200" | "1200x2400" | "1200x2780";
 
@@ -27,10 +28,13 @@ export type Tile = {
   size: SizeKey;
   look: string;
   finish: string;
+  // Application area and body, as the range sheet gives them; blank when it doesn't.
   uses: string;
+  body: string;
   // A photo of the tile face in /public. Placeholders use one of the shared
   // marble textures instead, cropped and toned so neighbours don't match.
   image?: string;
+  imageSize?: [number, number];
   texture: string;
   variant?: { offset: number; flip: boolean; tint: [number, number, number] };
   sample?: boolean;
@@ -92,47 +96,26 @@ export const sizes: Size[] = [
     label: "1200 × 2400 mm",
     width: 1200,
     height: 2400,
-    thickness: "Coming soon",
-    comingSoon: true,
+    thickness: "9 mm",
     display: "gallery",
     displayName: "Gallery walls",
-    hint: "A new format on the way. Walk the gallery for a first look.",
+    hint: "Wall and floor slabs hung on both sides of the gallery. Walk the aisles to see them all.",
   },
   {
     key: "1200x2780",
     label: "1200 × 2780 mm",
     width: 1200,
     height: 2780,
-    thickness: "Coming soon",
-    comingSoon: true,
+    thickness: "6 mm",
     display: "wing",
     displayName: "Wing wall",
-    hint: "A new format on the way. Click a leaf to flip through the wall.",
+    hint: "Slim 6 mm wall and floor slabs on a hinged wall. Click a leaf to flip through them.",
   },
 ];
 
 // Up to this many tiles per size; the displays are built with room for all of them.
 export const TILES_PER_SIZE = 30;
 
-const textures = ["calacatta", "carrara", "nero", "verde", "emperador", "rosa", "travertine"];
-const lookOf: Record<string, string> = {
-  calacatta: "Marble",
-  carrara: "Marble",
-  nero: "Marble",
-  verde: "Marble",
-  emperador: "Marble",
-  rosa: "Onyx",
-  travertine: "Travertine",
-};
-const nameOf: Record<string, string> = {
-  calacatta: "Calacatta",
-  carrara: "Carrara",
-  nero: "Nero",
-  verde: "Verde",
-  emperador: "Emperador",
-  rosa: "Rosa",
-  travertine: "Travertine",
-};
 const tints: [number, number, number][] = [
   [1, 1, 1],
   [1, 0.96, 0.9],
@@ -142,56 +125,152 @@ const tints: [number, number, number][] = [
   [0.95, 1, 0.96],
 ];
 
-// Range-sheet slabs keep their real names. Their size labels predate the
-// split of 800 × 3000 / 3200 into two sizes, so those go on both displays.
-const named: Tile[] = slabs.flatMap((slab) => {
-  const keys: SizeKey[] = slab.size.startsWith("1600")
-    ? ["1600x3200"]
-    : slab.size.startsWith("1200")
-      ? ["1200x3000"]
-      : slab.size.startsWith("800 × 3")
-        ? ["800x3000", "800x3200"]
-        : ["800x2400"];
-  return keys.map((size) => ({
-    id: `${slab.id}-${size}`,
-    name: slab.name,
-    size,
-    look: slab.look,
-    finish: slab.finish,
-    uses: slab.uses,
-    texture: slab.texture,
-  }));
-});
+// The designs picked for the showroom (highlighted in the range sheet), tab by
+// tab and in sheet order. Names, finishes, uses and bodies keep the sheet's
+// wording. Each is [name, finish, placeholder texture, look]; the texture is
+// only a stand-in, chosen by colour, for designs that have no photo yet.
+type Design = [name: string, finish: string, texture: string, look: string];
+const range: { sizes: SizeKey[]; uses: string; body?: string; bodyOf?: Record<string, string>; designs: Design[] }[] = [
+  {
+    sizes: ["800x2400"],
+    uses: "Kitchen countertop, staircase",
+    body: "Color body",
+    // Full-body exceptions on this tab.
+    bodyOf: { "Moonrock Ivory": "Full body", "Terazzo Black SNP": "Full body" },
+    designs: [
+      ["Moonrock Ivory", "Matt", "travertine", "Stone"],
+      ["Terazzo Black SNP", "Polished & Matt", "nero", "Terrazzo"],
+      ["Apuane Statuario", "Polished & Matt", "carrara", "Marble"],
+      ["Calacatta Ultra", "Polished & Matt", "calacatta", "Marble"],
+      ["Natural Pine Dark", "Matt", "emperador", "Wood"],
+      ["Light Veneer", "Matt", "travertine", "Wood"],
+      ["Rock Grey", "Carving", "carrara", "Stone"],
+    ],
+  },
+  {
+    // One sheet tab covers both 800 mm lengths, so these go on both displays.
+    sizes: ["800x3000", "800x3200"],
+    uses: "Kitchen countertop, staircase",
+    body: "Color body",
+    designs: [
+      ["Marquina Nero", "Polished", "nero", "Marble"],
+      ["Amazonite", "Polished", "verde", "Stone"],
+      ["Afyon White", "Polished & Matt", "carrara", "Marble"],
+      ["Marble Volakas", "Polished & Matt", "calacatta", "Marble"],
+      ["Pearl Cream Onyx", "Polished & Matt", "rosa", "Onyx"],
+      ["Statuario Unico", "Polished & Matt", "calacatta", "Marble"],
+      ["Statuario Natural", "Polished & Matt", "carrara", "Marble"],
+      ["Pietra Grey", "Polished & Matt", "nero", "Marble"],
+      ["Oak Natural", "Matt", "emperador", "Wood"],
+    ],
+  },
+  {
+    sizes: ["1200x3000"],
+    uses: "",
+    designs: [
+      ["Gravel Crema", "Bush hammered", "travertine", "Stone"],
+      ["Marble Travertino", "Rustic matt", "travertine", "Travertine"],
+      ["Lirico Eikwood", "Posh", "emperador", "Wood"],
+      ["Lirico Teak", "Posh", "emperador", "Wood"],
+      ["Marble Statuario", "Rustic matt", "carrara", "Marble"],
+      ["Olympico", "Posh", "calacatta", "Marble"],
+      ["Pietra Limestone", "Rustic matt", "travertine", "Stone"],
+      ["Solid Bianco", "Rustic matt", "carrara", "Solid"],
+    ],
+  },
+  {
+    sizes: ["1600x3200"],
+    uses: "Counter top, wall, floor",
+    designs: [
+      ["Calacatta Borghini", "Polished, Matt, Rustic matt, Crystal", "calacatta", "Marble"],
+      ["Calacutta Binaco Oro", "Rustic matt, Crystal", "calacatta", "Marble"],
+      ["Taj Mahal", "Crystal, Baby satin", "travertine", "Quartzite"],
+      ["Patagonia", "Crystal, Baby satin", "rosa", "Quartzite"],
+      ["Leo Travertino Sand", "Polished, Matt", "travertine", "Travertine"],
+      ["Limod Silk", "Polished, Matt", "carrara", "Marble"],
+      ["Calacatta Ultra", "Polished, Matt", "calacatta", "Marble"],
+      ["Santona Beige", "Polished, Matt", "travertine", "Marble"],
+      ["Black Onyx", "Polished", "nero", "Onyx"],
+      ["Mystic Grey", "Bush hammered, Crystal", "carrara", "Stone"],
+      ["Sarona Night", "Posh", "nero", "Marble"],
+    ],
+  },
+  {
+    sizes: ["1200x2780"],
+    uses: "Wall & floor",
+    designs: [
+      ["Patagonia", "Polished", "rosa", "Quartzite"],
+      ["Calacatta Rose", "Polished", "rosa", "Marble"],
+      ["Pietra Roma", "Polished", "carrara", "Stone"],
+      ["Agate", "Polished", "verde", "Agate"],
+      ["Mintanic Wave", "Polished", "verde", "Stone"],
+      ["Black Bamboo", "Polished", "nero", "Marble"],
+      ["Tunisia Marquina", "Polished", "nero", "Marble"],
+      ["Viola Imperia", "Polished", "rosa", "Marble"],
+      ["Macchia Oro", "Posh", "emperador", "Marble"],
+      ["Calcut Velato", "Posh / Bush hammered", "calacatta", "Marble"],
+      ["Namib Fusie", "Posh / Bush hammered", "travertine", "Stone"],
+    ],
+  },
+  {
+    sizes: ["1200x2400"],
+    uses: "Wall & floor",
+    designs: [
+      ["Statuario Platina", "Polished / Matt", "calacatta", "Marble"],
+      ["Bianco Lasa", "Polished / Matt", "carrara", "Marble"],
+      ["Calacutta Luxe", "Polished", "calacatta", "Marble"],
+      ["Navona White", "Bush hammered", "travertine", "Travertine"],
+      ["Travertino Traverso", "Bush hammered", "travertine", "Travertine"],
+      ["Gemstone Desert", "Polished / Matt", "emperador", "Stone"],
+      ["Opera Grey", "Polished", "carrara", "Marble"],
+      ["Beton Flakes Grey", "Matt", "carrara", "Concrete"],
+      ["Pias Silver", "Matt", "carrara", "Stone"],
+      ["Armani Grey", "Polished / Matt", "nero", "Marble"],
+      ["Omani", "Polished", "travertine", "Marble"],
+      ["Piastina", "Bush hammered", "carrara", "Stone"],
+      ["Terra Flakes", "Matt", "emperador", "Concrete"],
+      ["Pietra Grey", "Polished / Matt", "nero", "Marble"],
+      ["Alpine Oak", "Matt", "travertine", "Wood"],
+    ],
+  },
+];
 
-// Fills each display to 30 with clearly labelled samples until the full
-// catalogue is supplied.
-function samples(size: Size, have: number): Tile[] {
-  return Array.from({ length: Math.max(0, TILES_PER_SIZE - have) }, (_, index) => {
-    const seed = index + size.width + size.height / 100;
-    const texture = textures[(index + size.width / 400) % textures.length];
-    const number = String(have + index + 1).padStart(2, "0");
-    return {
-      id: `${size.key}-sample-${number}`,
-      name: `Sample ${nameOf[texture]} ${number}`,
-      size: size.key,
-      look: lookOf[texture],
-      finish: index % 3 === 2 ? "Matt" : "Polished",
-      uses: "Placeholder until the full catalogue is added",
-      texture,
-      variant: {
-        offset: ((seed * 0.37) % 1 + 1) % 1,
-        flip: index % 2 === 1,
-        tint: tints[Math.floor(index / textures.length) % tints.length],
-      },
-      sample: true,
-    };
-  });
-}
+const slug = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-export const tiles: Tile[] = sizes.flatMap((size) => {
-  const real = named.filter((tile) => tile.size === size.key).slice(0, TILES_PER_SIZE);
-  return [...real, ...samples(size, real.length)];
-});
+const photoList = photos as Record<string, { src: string; width: number; height: number }>;
+
+// Designs with a photo show it as it is. Placeholders share a few textures, so
+// each gets its own crop and tone to tell neighbours apart.
+const named: Tile[] = range.flatMap(({ sizes, uses, body, bodyOf, designs }) =>
+  sizes.flatMap((size) =>
+    designs.map(([name, finish, texture, look], index): Tile => {
+      const photo = photoList[`${size}|${name}`];
+      return {
+        id: `${slug(name)}-${size}`,
+        name,
+        size,
+        look,
+        finish,
+        uses,
+        body: bodyOf?.[name] ?? body ?? "",
+        texture,
+        ...(photo
+          ? { image: photo.src, imageSize: [photo.width, photo.height] as [number, number] }
+          : {
+              variant: {
+                offset: ((index * 0.29 + 0.13) % 1 + 1) % 1,
+                flip: index % 2 === 1,
+                tint: tints[index % tints.length],
+              },
+            }),
+      };
+    }),
+  ),
+);
+
+// Only the chosen designs are shown; a display with fewer than 30 leaves its
+// other slots empty.
+export const tiles: Tile[] = sizes.flatMap((size) => named.filter((tile) => tile.size === size.key).slice(0, TILES_PER_SIZE));
 
 export const tilesBySize = (key: SizeKey) => tiles.filter((tile) => tile.size === key);
 export const sizeByKey = Object.fromEntries(sizes.map((size) => [size.key, size])) as Record<SizeKey, Size>;

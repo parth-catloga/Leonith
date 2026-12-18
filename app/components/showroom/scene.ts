@@ -286,6 +286,8 @@ export async function createShowroom(
   const frameBox = (w: number, h: number, d: number) => new THREE.Mesh(keep(new THREE.BoxGeometry(w, h, d)), frameMaterial);
 
   const catalogue = Object.fromEntries(sizes.map((size) => [size.key, tilesBySize(size.key)])) as Record<SizeKey, Tile[]>;
+  // Books open in the middle of their leaves, like a real one on a stand.
+  const openAt = (size: SizeKey) => Math.min(DEFAULT_SPREAD, Math.ceil(Math.ceil(catalogue[size].length / 2) / 2));
   // Each display's moving parts, indexed by tile.
   const parts: Partial<Record<SizeKey, T.Object3D[]>> = {};
   const towers: T.Group[] = [];
@@ -312,10 +314,12 @@ export async function createShowroom(
 
     if (key === "1200x3000" || key === "1200x2780") {
       const config = key === "1200x3000" ? BOOK : WING;
-      for (let j = 0; j < LEAVES; j++) {
+      // Two tiles to a leaf, and only as many leaves as there are tiles.
+      const leafCount = Math.min(LEAVES, Math.ceil(list.length / 2));
+      for (let j = 0; j < leafCount; j++) {
         const pivot = new THREE.Group();
         pivot.position.set(config.hinge[0] + Math.sin(config.dir) * leafOffset(j), 0, config.hinge[1] + Math.cos(config.dir) * leafOffset(j));
-        pivot.rotation.y = config.dir + leafAngle(j, DEFAULT_SPREAD, config);
+        pivot.rotation.y = config.dir + leafAngle(j, openAt(key), config);
         const front = list[2 * j + 1] ?? list[2 * j];
         const back = list[2 * j];
         const mesh = slabMesh(key, front, back, { size: key, index: 2 * j, leaf: j });
@@ -763,8 +767,7 @@ export async function createShowroom(
   // --- API -----------------------------------------------------------------------
   const api: ShowroomApi = {
     goToZone: (size) => {
-      // Books open in the middle, like a real one on a stand.
-      const index = selected[size] ?? (size === "1200x3000" || size === "1200x2780" ? 2 * DEFAULT_SPREAD - 1 : 0);
+      const index = selected[size] ?? (size === "1200x3000" || size === "1200x2780" ? Math.max(0, Math.min(2 * openAt(size) - 1, catalogue[size].length - 1)) : 0);
       choose(size, index);
     },
     select: (size, index) => choose(size, index),

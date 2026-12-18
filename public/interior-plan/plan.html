@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leonith showroom — floor plan</title>
+<style>
+  body { margin: 0; background: #fff; color: #111; font-family: Arial, Helvetica, sans-serif; }
+  main { max-width: 1240px; margin: 0 auto; padding: 18px; }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { font-family: Arial, Helvetica, sans-serif; fill: #111; }
+  ol.creative { columns: 2; column-gap: 40px; margin: 6px 40px 20px; padding-left: 20px; font-size: 14px; line-height: 1.5; }
+  ol.creative li { margin-bottom: 8px; break-inside: avoid; }
+  ol.creative li::marker { color: #b0832f; font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+  <svg id="plan" viewBox="0 0 1240 900" role="img" aria-label="Leonith showroom floor plan"></svg>
+  <ol class="creative">
+    <li><b>Reception feature wall</b> — textured stone plaster, backlit Leonith logo, and a fan of 7 slab blades (one per size) lit from below.</li>
+    <li><b>Capsule walk</b> — 4 rounded slabs on brass floor-to-ceiling poles along the main walkway, a round application photo on each pole.</li>
+    <li><b>Spinning tile screen</b> — oak bench with 7 brass rods (one per size); square samples turn on the rods. Separates the sitting area.</li>
+    <li><b>Round sample wall</b> — circles cut from the designs on the inside of the front wall, seen from the sitting area.</li>
+    <li><b>Capsule screen</b> — cut-slab circles and capsules in a brass frame, the first thing on your left as you walk in.</li>
+    <li><b>Lifestyle photos</b> — round application photos in brass rings above the gallery-wall slabs.</li>
+    <li><b>Focus lights</b> — black track spotlights on the ceiling (dotted lines), aimed at every display and creative piece.</li>
+  </ol>
+</main>
+<script>
+// Inside of the building, in metres: x −10.7 (left) … 10.7 (right),
+// y 0 (front glass) … 13.4 (back wall). Entrance at the bottom.
+const W = 21.4, D = 13.4, S = 46, OX = 110, OY = 95;
+const X = (x) => OX + (x + W / 2) * S;
+const Y = (y) => OY + (D - y) * S;
+const svg = document.getElementById("plan");
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, a, text) => {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(a)) n.setAttribute(k, v);
+  if (text != null) n.textContent = text;
+  svg.appendChild(n);
+  return n;
+};
+const box = (x0, y0, x1, y1, a = {}) =>
+  el("rect", { x: X(Math.min(x0, x1)), y: Y(Math.max(y0, y1)), width: Math.abs(x1 - x0) * S, height: Math.abs(y1 - y0) * S, fill: "none", stroke: "#111", "stroke-width": 1, ...a });
+const ln = (x1, y1, x2, y2, a = {}) => el("line", { x1: X(x1), y1: Y(y1), x2: X(x2), y2: Y(y2), stroke: "#111", "stroke-width": 1, ...a });
+const txt = (x, y, t, a = {}) => el("text", { x: X(x), y: Y(y), "text-anchor": "middle", "font-size": 13, ...a }, t);
+const ft = (m) => {
+  const total = Math.round(m * 3.2808 * 12);
+  return `${Math.floor(total / 12)}'-${total % 12}"`;
+};
+const thin = { stroke: "#9a9a9a", "stroke-width": 1 };
+
+// ---- Zones: light outline, bold name, details, and size of the area
+function zone(x0, y0, x1, y1, title, lines, ty, tx) {
+  box(x0, y0, x1, y1, { stroke: "#b5b5b5", "stroke-dasharray": "6 5" });
+  const cx = tx ?? (x0 + x1) / 2;
+  const cy = ty ?? (y0 + y1) / 2 + 0.35;
+  txt(cx, cy, title, { "font-size": 14.5, "font-weight": 700 });
+  lines.forEach((t, i) => txt(cx, cy - 0.42 - i * 0.38, t, { "font-size": 12.5 }));
+}
+
+// Furniture / display symbols (light grey, like the example)
+// 1600×3200 sliding racks: 11 slabs on rails off the back wall
+for (let i = 0; i < 11; i++) {
+  const x = -10.2 + i * 0.6;
+  box(x - 0.05, 11.8, x + 0.05, 13.4, { ...thin, fill: "#ececec" });
+}
+// Reception desk and logo wall
+el("path", { d: `M ${X(-2.4)} ${Y(11.2)} Q ${X(0)} ${Y(10.4)} ${X(2.4)} ${Y(11.2)} L ${X(2.4)} ${Y(11.9)} Q ${X(0)} ${Y(11.1)} ${X(-2.4)} ${Y(11.9)} Z`, fill: "#f2f2f2", stroke: "#8a8a8a" });
+box(-2.2, 13.2, 2.2, 13.4, { fill: "#d33", stroke: "none" });
+el("circle", { cx: X(0), cy: Y(12.3), r: 8, fill: "none", stroke: "#9a9a9a" });
+// 800×2400 cabinet + kitchen island
+box(4.2, 12.4, 6.8, 13.4, { ...thin, fill: "#f4f4f4" });
+for (let i = 1; i < 7; i++) ln(4.2 + i * 0.37, 12.4, 4.2 + i * 0.37, 13.4, thin);
+box(7.4, 11.3, 10.2, 12.2, { ...thin, fill: "#f4f4f4" });
+// 1200×3000 book: leaves round a post
+el("circle", { cx: X(-8.1), cy: Y(2.15), r: 1.2 * S, fill: "none", stroke: "#b5b5b5", "stroke-dasharray": "3 4" });
+for (let i = 0; i < 8; i++) {
+  const a = (Math.PI * 2 * i) / 8 + 0.2;
+  ln(-8.1, 2.15, -8.1 + Math.cos(a) * 1.15, 2.15 + Math.sin(a) * 1.15, { stroke: "#9a9a9a", "stroke-width": 2 });
+}
+// 1200×2400 gallery: slabs on the left wall + a partition
+for (let i = 0; i < 7; i++) box(-10.7, 4.5 + i * 0.8, -10.55, 4.5 + i * 0.8 + 0.72, { ...thin, fill: "#ececec" });
+box(-7.15, 5.0, -6.95, 9.4, { ...thin, fill: "#ececec" });
+// 800×3000 towers
+for (const cy of [4.9, 6.2, 7.5]) {
+  const pts = [0, 1, 2].map((k) => { const a = Math.PI / 2 + (k * 2 * Math.PI) / 3; return `${X(-4.4 + Math.cos(a) * 0.5)},${Y(cy + Math.sin(a) * 0.5)}`; }).join(" ");
+  el("polygon", { points: pts, fill: "#f4f4f4", stroke: "#8a8a8a" });
+}
+// 800×3200 A-frames
+for (const cy of [4.75, 5.5, 6.25, 7.0, 7.75]) {
+  box(3.9, cy - 0.3, 4.9, cy + 0.3, { fill: "#f4f4f4", stroke: "#8a8a8a" });
+  ln(4.4, cy - 0.3, 4.4, cy + 0.3, thin);
+}
+// 1200×2780 wing wall: two hinged posts
+for (const [hy, n] of [[5.6, 6], [8.8, 5]]) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.PI / 2 + 0.3 + (i * (Math.PI - 0.6)) / (n - 1);
+    ln(10.6, hy, 10.6 + Math.cos(a) * 1.15, hy + Math.sin(a) * 1.15, { stroke: "#9a9a9a", "stroke-width": 2 });
+  }
+}
+// Lounge: table, chairs, sofa
+el("circle", { cx: X(7.4), cy: Y(1.8), r: 0.55 * S, fill: "none", stroke: "#8a8a8a" });
+for (const [dx, dy] of [[-1, 0], [1, 0], [0, 1]]) box(7.4 + dx * 0.95 - 0.25, 1.8 + dy * 0.95 - 0.25, 7.4 + dx * 0.95 + 0.25, 1.8 + dy * 0.95 + 0.25, thin);
+box(9.9, 0.6, 10.6, 3.6, { ...thin, fill: "#f4f4f4" });
+
+// Zone labels
+zone(-10.7, 10.4, -3.6, 13.4, "1600 × 3200 DISPLAY", ["11 TILES", "SLIDING RACKS"], 11.35);
+zone(-3.0, 10.4, 3.0, 13.4, "RECEPTION", ["CREATIVE FEATURE WALL BEHIND"], 12.85);
+zone(3.6, 10.4, 10.7, 13.4, "800 × 2400 DISPLAY", ["7 TILES", "PULL-OUT CABINET + KITCHEN ISLAND"], 11.05);
+zone(-10.7, 4.2, -6.6, 10.0, "1200 × 2400", ["DISPLAY", "15 TILES", "GALLERY WALL"], 7.6, -8.85);
+zone(-5.7, 4.2, -3.1, 10.0, "800 × 3000", ["DISPLAY", "9 TILES", "TOWERS"], 9.65);
+zone(3.1, 4.2, 5.7, 10.0, "800 × 3200", ["DISPLAY", "9 TILES", "A-FRAMES"], 9.65);
+zone(6.6, 4.2, 10.7, 10.0, "1200 × 2780", ["DISPLAY", "11 TILES", "WING WALL"], 7.6, 8.2);
+zone(-10.7, 0, -5.9, 3.8, "1200 × 3000 DISPLAY", ["8 TILES · BOOK"], 0.9);
+zone(4.3, 0, 10.7, 3.8, "SITTING AREA", ["CONSULTATION + SAMPLES"], 3.25);
+
+// Walkway arrows from the entrance
+const arrow = (pts) => {
+  const d = pts.map(([x, y], i) => `${i ? "L" : "M"} ${X(x)} ${Y(y)}`).join(" ");
+  el("path", { d, fill: "none", stroke: "#111", "stroke-width": 1, "stroke-dasharray": "5 4", "marker-end": "url(#head)" });
+};
+const defs = el("defs", {});
+const m = document.createElementNS(NS, "marker");
+for (const [k, v] of Object.entries({ id: "head", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 9, markerHeight: 9, orient: "auto-start-reverse" })) m.setAttribute(k, v);
+const p = document.createElementNS(NS, "path");
+p.setAttribute("d", "M 0 1 L 9 5 L 0 9");
+p.setAttribute("fill", "none"); p.setAttribute("stroke", "#111"); p.setAttribute("stroke-width", 1.3);
+m.appendChild(p); defs.appendChild(m);
+arrow([[0, 0.6], [0, 10.0]]);
+arrow([[-0.4, 2.6], [-5.4, 2.6]]);
+arrow([[0.4, 2.6], [3.9, 2.6]]);
+arrow([[-0.4, 4.9], [-2.6, 4.9]]);
+arrow([[0.4, 4.9], [2.6, 4.9]]);
+arrow([[-0.4, 9.6], [-3.4, 9.6], [-3.4, 10.2]]);
+arrow([[0.4, 9.6], [3.4, 9.6], [3.4, 10.2]]);
+txt(0.45, 6.3, "MAIN WALKWAY", { "font-size": 12, transform: `rotate(-90 ${X(0.45)} ${Y(6.3)})` });
+txt(-6.1, 4.65, "WALKWAY", { "font-size": 11, fill: "#666", transform: `rotate(-90 ${X(-6.1)} ${Y(4.65)})` });
+txt(6.1, 4.65, "WALKWAY", { "font-size": 11, fill: "#666", transform: `rotate(-90 ${X(6.1)} ${Y(4.65)})` });
+
+// ---- Creative pieces (brass, numbered), added on top of the main displays
+const BRASS = "#b0832f";
+const badge = (x, y, n) => {
+  el("circle", { cx: X(x), cy: Y(y), r: 11, fill: BRASS });
+  el("text", { x: X(x), y: Y(y) + 4.5, "text-anchor": "middle", "font-size": 12, "font-weight": 700, style: "fill:#fff" }, n);
+};
+const capsule = (x1, y1, x2, y2, w = 0.14) =>
+  ln(x1, y1, x2, y2, { stroke: BRASS, "stroke-width": w * S, "stroke-linecap": "round", "stroke-opacity": 0.85 });
+// 1 · Reception feature wall: textured plaster, backlit logo, fan of slab blades
+box(-2.9, 13.18, 2.9, 13.4, { fill: BRASS, stroke: "none" });
+badge(-3.45, 12.95, 1);
+// 2 · Capsule walk: four rounded slabs on brass poles along the main walkway
+for (const sx of [-1, 1]) for (const cy of [5.6, 7.9]) {
+  capsule(sx * 2.35, cy - 0.4, sx * 2.35, cy + 0.4, 0.12);
+  for (const dy of [-0.5, 0.5]) el("circle", { cx: X(sx * 2.35), cy: Y(cy + dy), r: 2.5, fill: "#111" });
+}
+badge(-1.75, 6.75, 2); badge(1.75, 6.75, 2);
+// 3 · Spinning tile screen: wooden bench with brass rods of turning samples
+box(5.6, 3.85, 10.2, 4.25, { fill: "#e9d8b8", stroke: "#8a6a3a" });
+for (let i = 0; i < 7; i++) {
+  const x = 5.95 + i * 0.65;
+  box(x - 0.18, 3.97, x + 0.18, 4.13, { fill: "#fff", stroke: BRASS, "stroke-width": 1.4 });
+}
+badge(5.1, 4.05, 3);
+// 4 · Round sample wall on the inside of the front wall
+for (let i = 0; i < 9; i++) el("circle", { cx: X(4.75 + i * 0.55), cy: Y(0.24), r: 0.2 * S, fill: "#fff", stroke: BRASS, "stroke-width": 1.4 });
+badge(5.0, 0.85, 4);
+// 5 · Capsule screen by the entrance: cut slab shapes in a brass frame
+capsule(-5.0, 0.45, -5.0, 1.0, 0.16);
+capsule(-5.0, 1.2, -5.0, 1.45, 0.16);
+capsule(-5.0, 1.65, -5.0, 2.2, 0.16);
+ln(-5.0, 0.35, -5.0, 2.3, { stroke: BRASS, "stroke-width": 1.2 });
+badge(-4.35, 1.3, 5);
+// 6 · Round lifestyle photos above the gallery wall slabs
+for (let i = 0; i < 5; i++) el("circle", { cx: X(-10.45), cy: Y(4.75 + i * 1.25), r: 7, fill: "#fff", stroke: BRASS, "stroke-width": 1.6 });
+badge(-10.05, 10.2, 6);
+
+// 7 · Focus light tracks (ceiling), as built in scripts/showroom/interior.py
+const trackLines = [[-10.3, 10.6, -4.6, 10.6], [-2.8, 10.2, 2.8, 10.2], [4.4, 10.6, 10.2, 10.6], [-8.9, 4.2, -8.9, 10.2],
+  [-5.6, 4.2, -5.6, 10.2], [-2.75, 4.0, -2.75, 9.0], [2.8, 4.4, 2.8, 9.4], [5.9, 5.4, 5.9, 8.4], [8.4, 5.2, 8.4, 10.2],
+  [-1.0, 5.0, -1.0, 8.5], [1.0, 5.0, 1.0, 8.5], [5.8, 3.0, 10.0, 3.0], [4.6, 1.2, 9.4, 1.2]];
+for (const [a, b, c, d] of trackLines) ln(a, b, c, d, { stroke: "#111", "stroke-width": 1.6, "stroke-dasharray": "1.5 4", "stroke-linecap": "round" });
+
+// ---- Walls (grey with black outline, like the example)
+const wall = { fill: "#8c8c8c", stroke: "#111", "stroke-width": 1.2 };
+box(-W / 2 - 0.3, D, W / 2 + 0.3, D + 0.3, wall);
+box(-W / 2 - 0.3, -0.3, -W / 2, D, wall);
+box(W / 2, -0.3, W / 2 + 0.3, D, wall);
+box(-W / 2, -0.3, -10.4, 0, wall);
+box(-5.9, -0.3, -4.3, 0, wall);
+box(4.3, -0.3, W / 2, 0, wall);
+// Glass: left window and the glass either side of the doors
+for (const [a, b] of [[-10.4, -5.9], [-4.3, -1.2], [1.2, 4.3]]) {
+  box(a, -0.3, b, 0, { fill: "#fff", stroke: "#111" });
+  ln(a, -0.15, b, -0.15, { "stroke-width": 0.8 });
+}
+// Double glass doors swinging in
+for (const s of [-1, 1]) {
+  ln(s * 1.2, 0, s * 1.2, 1.2, { "stroke-width": 1.6 });
+  el("path", { d: `M ${X(s * 1.2)} ${Y(1.2)} A ${1.2 * S} ${1.2 * S} 0 0 ${s < 0 ? 1 : 0} ${X(0)} ${Y(0)}`, fill: "none", stroke: "#111", "stroke-width": 0.8 });
+}
+
+// Outside: porch, entry, labels
+box(-W / 2 - 0.3, -2.3, W / 2 + 0.3, -0.3, { stroke: "#9a9a9a" });
+txt(0, -1.25, "MAIN ENTRY", { "font-size": 15, "font-weight": 700 });
+ln(0, -2.2, 0, -1.6, { "marker-end": "url(#head)", "stroke-width": 1.2 });
+txt(-8.15, -1.25, "WINDOW", { "font-size": 12 });
+txt(7.5, -1.25, "COVERED PORCH", { "font-size": 12 });
+
+// ---- Overall dimensions
+const dimLine = (x1, y1, x2, y2, label, vertical) => {
+  ln(x1, y1, x2, y2);
+  for (const [x, y] of [[x1, y1], [x2, y2]]) {
+    el("line", { x1: X(x) - 7, y1: Y(y) + 7, x2: X(x) + 7, y2: Y(y) - 7, stroke: "#111", "stroke-width": 1.6 });
+  }
+  const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
+  if (vertical) txt(cx - 0.35, cy, label, { "font-size": 15, transform: `rotate(-90 ${X(cx - 0.35)} ${Y(cy)})` });
+  else txt(cx, cy + 0.25, label, { "font-size": 15 });
+};
+dimLine(-W / 2 - 0.3, D + 1.1, W / 2 + 0.3, D + 1.1, `${ft(W + 0.6)}  (22 m)`);
+dimLine(-W / 2 - 1.2, -0.3, -W / 2 - 1.2, D + 0.3, `${ft(D + 0.6)}  (14 m)`, true);
+txt(0, -3.3, "LEONITH SHOWROOM · FLOOR PLAN  ·  ● = CREATIVE PIECES  ·  ···· = FOCUS LIGHTS", { "font-size": 17, "font-weight": 700 });
+</script>
+</body>
+</html>
