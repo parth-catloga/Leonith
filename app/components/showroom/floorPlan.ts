@@ -25,16 +25,15 @@ export const OPENINGS = [
   { minX: 8.5, maxX: 12.5, minY: 0.5, maxY: 3.8 },
 ];
 
-// Slab sizes in metres. Thickness for the two coming-soon sizes is a guess
-// so they still draw; the panel says "Coming soon" instead.
+// Slab sizes in metres, thickness from the range sheet.
 export const SLAB: Record<SizeKey, { w: number; h: number; t: number }> = {
   "1600x3200": { w: 1.6, h: 3.2, t: 0.012 },
   "1200x3000": { w: 1.2, h: 3.0, t: 0.006 },
   "800x3000": { w: 0.8, h: 3.0, t: 0.015 },
   "800x3200": { w: 0.8, h: 3.2, t: 0.015 },
   "800x2400": { w: 0.8, h: 2.4, t: 0.015 },
-  "1200x2400": { w: 1.2, h: 2.4, t: 0.012 },
-  "1200x2780": { w: 1.2, h: 2.78, t: 0.012 },
+  "1200x2400": { w: 1.2, h: 2.4, t: 0.009 },
+  "1200x2780": { w: 1.2, h: 2.78, t: 0.006 },
 };
 
 const RAD = Math.PI / 180;
@@ -105,7 +104,9 @@ const aframePose = (i: number, lifted = 0): Pose => {
   return { position: [x, y, z], yaw: side > 0 ? 0 : Math.PI, pitch: -lean };
 };
 
-export const towerSlot = (i: number) => ({ tower: Math.floor(i / TOWERS.faces), face: i % TOWERS.faces });
+// Tiles go round the towers in turn, so a short range still puts a slab on
+// every tower's front face before any tower gets a second one.
+export const towerSlot = (i: number) => ({ tower: i % TOWERS.xs.length, face: Math.floor(i / TOWERS.xs.length) });
 
 // Pose relative to the tower's centre, before the tower turns.
 export const towerLocalPose = (face: number): Pose => {

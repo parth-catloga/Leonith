@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import SiteNavbar from "../components/SiteNavbar";
-import Showroom from "../components/showroom/Showroom";
+import ShowroomEntry from "../components/showroom/ShowroomEntry";
 
 export const metadata: Metadata = {
   title: "Virtual showroom | Leonith",
@@ -12,7 +12,7 @@ export default function ShowroomPage() {
     <>
       <SiteNavbar />
       <main className="bg-cream font-label text-black">
-        <Showroom />
+        <ShowroomEntry />
       </main>
     </>
   );

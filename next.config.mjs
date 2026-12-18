@@ -2,6 +2,8 @@
 
 /** @type {import("next").NextConfig} */
 const nextConfig = {
+  // No Next.js "N" badge over the showroom while developing.
+  devIndicators: false,
   experimental: {
     agentFeedback: true,
     // Admin forms upload photos through server actions (up to 10 MB each, a handful at a time).
