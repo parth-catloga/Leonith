@@ -49,22 +49,11 @@ migration into `drizzle/`, commit it, and run `npm run db:migrate`.
    - `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`
    - `ENQUIRY_EMAIL_TO`, `SITE_URL`
    - SMTP: `smtp.hostinger.com`, port `465`, and the mailbox's address and password.
-4. **First deploy:** run these once from the app folder:
-   ```bash
-   npm ci
-   npm run db:migrate
-   npm run db:seed
-   ```
-   With `DATABASE_URL` set, the build prerenders products and projects from the database, so it
-   must be able to reach MySQL and the tables must exist. Without it the build still passes, but
-   `/collection`, `/projects`, `/about` and `/admin` show errors until it is set.
-   Then build and start:
-   ```bash
-   npm run build
-   npm start
-   ```
-5. **Later deploys:** `npm ci`, `npm run db:migrate` (only does anything when there are new
-   migrations), `npm run build`, then restart the app.
+4. **Deploy:** push to `main`. `npm run build` first runs `npm run db:setup`, which applies new
+   migrations and, only if there are no collections, products or projects, adds the starter ones.
+   It then prerenders products and projects, so the build must be able to reach MySQL. Without
+   `DATABASE_URL` the build still passes, but `/collection`, `/projects`, `/about` and `/admin`
+   show errors until it is set.
 
 ## Where things are
 
