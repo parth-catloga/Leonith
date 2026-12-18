@@ -1,11 +1,31 @@
 import "server-only";
 import { asc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
+import { connection } from "next/server";
 import { collections, db, products, projects } from "./db";
 import type { Product, Project } from "./types";
 
 // Public-site reads. Cached and tagged so the admin panel can refresh them with updateTag()
 // the moment something changes. Only published rows are returned.
+
+// The build may run without database settings. Each public read waits for this first: with no
+// DATABASE_URL, a build stops prerendering here and leaves the content for the first visit
+// (so callers need a Suspense boundary). On a running server, a missing setting is an error.
+async function databaseConfigured() {
+  if (process.env.DATABASE_URL) return;
+  await connection();
+  throw new Error("DATABASE_URL is not set. Add it to the server's environment variables (see .env.example).");
+}
+
+// For generateStaticParams, which has no request to wait for. Cache Components needs at least
+// one param, so with nothing to prerender a placeholder (a 404) keeps the build from failing.
+async function staticSlugs(readSlugs: () => Promise<string[]>) {
+  const slugs = process.env.DATABASE_URL ? await readSlugs() : [];
+  return (slugs.length > 0 ? slugs : ["_none"]).map((slug) => ({ slug }));
+}
+
+export const productStaticParams = () => staticSlugs(async () => (await readProducts()).map(({ id }) => id));
+export const projectStaticParams = () => staticSlugs(async () => (await readProjects()).map(({ slug }) => slug));
 
 const productColumns = {
   id: products.slug,
@@ -19,6 +39,11 @@ const productColumns = {
 };
 
 export async function getProducts(): Promise<Product[]> {
+  await databaseConfigured();
+  return readProducts();
+}
+
+async function readProducts(): Promise<Product[]> {
   "use cache";
   cacheLife("max");
   cacheTag("products");
@@ -36,6 +61,11 @@ export async function getProduct(slug: string): Promise<Product | undefined> {
 
 // Collection names in the order set in the admin panel (only those with published products).
 export async function getCollectionNames(): Promise<string[]> {
+  await databaseConfigured();
+  return readCollectionNames();
+}
+
+async function readCollectionNames(): Promise<string[]> {
   "use cache";
   cacheLife("max");
   cacheTag("products");
@@ -49,6 +79,11 @@ export async function getCollectionNames(): Promise<string[]> {
 }
 
 export async function getProjects(): Promise<Project[]> {
+  await databaseConfigured();
+  return readProjects();
+}
+
+async function readProjects(): Promise<Project[]> {
   "use cache";
   cacheLife("max");
   cacheTag("projects");

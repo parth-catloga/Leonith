@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { Suspense } from "react";
 import AboutHero from "../components/AboutHero";
 import AboutSlideshow from "../components/AboutSlideshow";
 import ProjectsSection from "../components/ProjectsSection";
@@ -67,8 +68,7 @@ function SectionLabel({ children, id }: { children: string; id?: string }) {
 
 const bodyText = "text-sm leading-[1.4] tracking-[-0.03em]";
 
-export default async function AboutPage() {
-  const projects = await getProjects();
+export default function AboutPage() {
   return (
     <>
       <SiteNavbar />
@@ -194,10 +194,16 @@ export default async function AboutPage() {
             </ul>
           </section>
 
-          <ProjectsSection projects={projects} />
+          <Suspense fallback={null}>
+            <Projects />
+          </Suspense>
         </div>
       </ColourShiftMain>
       <ContactFooter />
     </>
   );
+}
+
+async function Projects() {
+  return <ProjectsSection projects={await getProjects()} />;
 }

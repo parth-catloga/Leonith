@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import SiteNavbar from "../components/SiteNavbar";
 import Breadcrumbs from "../components/Breadcrumbs";
 import CollectionBrowser from "../components/CollectionBrowser";
@@ -12,8 +13,7 @@ export const metadata: Metadata = {
 
 // Same header as the other pages, then the filterable product grid.
 // Products and collections come from the database (managed in the admin panel).
-export default async function CollectionPage() {
-  const [products, collectionOrder] = await Promise.all([getProducts(), getCollectionNames()]);
+export default function CollectionPage() {
   return (
     <>
       <SiteNavbar />
@@ -22,9 +22,16 @@ export default async function CollectionPage() {
         <h1 className="font-display text-[2.5rem] uppercase leading-[0.9] tracking-[-0.02em] lg:text-[4rem]">
           Collection
         </h1>
-        <CollectionBrowser slabs={products} collectionOrder={collectionOrder} />
+        <Suspense fallback={<div className="min-h-svh" />}>
+          <Products />
+        </Suspense>
       </main>
       <ContactFooter />
     </>
   );
+}
+
+async function Products() {
+  const [products, collectionOrder] = await Promise.all([getProducts(), getCollectionNames()]);
+  return <CollectionBrowser slabs={products} collectionOrder={collectionOrder} />;
 }

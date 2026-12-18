@@ -55,7 +55,9 @@ migration into `drizzle/`, commit it, and run `npm run db:migrate`.
    npm run db:migrate
    npm run db:seed
    ```
-   The build reads products and projects from the database, so it must be able to reach MySQL.
+   With `DATABASE_URL` set, the build prerenders products and projects from the database, so it
+   must be able to reach MySQL and the tables must exist. Without it the build still passes, but
+   `/collection`, `/projects`, `/about` and `/admin` show errors until it is set.
    Then build and start:
    ```bash
    npm run build

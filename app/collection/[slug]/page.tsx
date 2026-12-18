@@ -8,18 +8,16 @@ import SiteNavbar from "../../components/SiteNavbar";
 import Breadcrumbs from "../../components/Breadcrumbs";
 import SlabCard from "../../components/SlabCard";
 import { ContactFooter } from "../../components/HomeSections";
-import { getProduct, getProducts } from "@/lib/data";
+import { getProduct, getProducts, productStaticParams } from "@/lib/data";
 import type { Product as Slab } from "@/lib/types";
 import { whatsappLink } from "../../components/contactDetails";
 
 const label = "text-xs uppercase leading-[1.4] tracking-[0.14em]";
 
 // Each slab is prerendered; ones added later in the admin panel render on first visit.
-// Any slug not in the database hits notFound() below. Cache Components needs at least one
-// param, so with no published slabs a placeholder (a 404) keeps the build from failing.
+// Any slug not in the database hits notFound() below.
 export async function generateStaticParams() {
-  const params = (await getProducts()).map(({ id }) => ({ slug: id }));
-  return params.length > 0 ? params : [{ slug: "_none" }];
+  return productStaticParams();
 }
 
 // A one-line summary built from the slab's specs (until written product copy arrives).
