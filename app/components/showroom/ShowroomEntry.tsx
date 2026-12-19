@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { getImageProps } from "next/image";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Walkthrough from "./Walkthrough";
 
 // The way into the virtual showroom: a photoreal render of the building from
@@ -11,17 +11,55 @@ import Walkthrough from "./Walkthrough";
 // over from the same spot. Every view is pre-rendered in Blender
 // (scripts/showroom/exterior_concepts.py, concept D) so it keeps the full
 // render quality; the camera moves are short videos that start and end on
-// those same frames.
+// those same frames. Upright screens (phones) get their own tall set of the
+// same renders, the files ending in -portrait.
 
 type View = "front" | "toSizes" | "sizes" | "fromSizes" | "enter" | "inside";
 
 const media = "/showroom/exterior";
 
-// Hotspot positions, as a share of the 16:9 front render.
+// Hotspot positions, as a share of the front render: the wide one, then the
+// portrait one.
 const spots = {
-  sizes: { left: "73%", top: "50%" },
-  door: { left: "50%", top: "53%" },
+  sizes: { "--x": "73%", "--y": "50%", "--portrait-x": "77%", "--portrait-y": "52.5%" },
+  door: { "--x": "50%", "--y": "53%", "--portrait-x": "50%", "--portrait-y": "55%" },
+} as Record<string, React.CSSProperties>;
+
+const portraitQuery = "(orientation: portrait)";
+const watchPortrait = (onChange: () => void) => {
+  const query = window.matchMedia(portraitQuery);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
 };
+
+// The front render, wide or portrait to match the screen.
+function FrontImage() {
+  const common = {
+    alt: "The Leonith showroom from the front: a cream plaster building with a glass entrance, the logo top left and the slab sizes on the right-hand wall.",
+    loading: "eager",
+    fetchPriority: "high",
+  } as const;
+  const portrait = getImageProps({
+    ...common,
+    src: `${media}/front-portrait.jpg`,
+    width: 1080,
+    height: 2340,
+    sizes: "max(100vw, 47svh)",
+  }).props;
+  const { alt, ...wide } = getImageProps({
+    ...common,
+    src: `${media}/front.jpg`,
+    width: 2560,
+    height: 1440,
+    sizes: "max(100vw, 178svh)",
+  }).props;
+  return (
+    <picture>
+      <source media={portraitQuery} srcSet={portrait.srcSet} sizes={portrait.sizes} />
+      <img {...wide} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
+    </picture>
+  );
+}
 
 // A pulsing dot centred on its point, with its label below (or above, so two
 // labels near each other on a narrow screen don't collide).
@@ -41,7 +79,7 @@ function Hotspot({
       type="button"
       onClick={onClick}
       style={style}
-      className="group absolute grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center focus:outline-none"
+      className="group absolute left-(--x) top-(--y) portrait:left-(--portrait-x) portrait:top-(--portrait-y) grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center focus:outline-none"
     >
       <span className="absolute inset-0 animate-ping rounded-full bg-cream/70" />
       <span className="relative h-4 w-4 rounded-full border-2 border-cream bg-black/70 shadow-lg transition-transform group-hover:scale-125 group-focus-visible:scale-125" />
@@ -90,8 +128,28 @@ export default function ShowroomEntry() {
     video.currentTime = 0;
     video.play().catch(() => setArrived(true));
   }, []);
+
   // From the sizes wall you step back to the front first, then walk in.
   const walkInAfter = useRef(false);
+
+  // Which set of videos to load; unknown (none) until the page is in a browser.
+  const portrait = useSyncExternalStore<boolean | null>(
+    watchPortrait,
+    () => window.matchMedia(portraitQuery).matches,
+    () => null,
+  );
+  const clip = (name: string) => (portrait === null ? undefined : `${media}/${name}${portrait ? "-portrait" : ""}.mp4`);
+  // Turning the phone swaps the videos, which stops any that is playing: go
+  // back to the front, or straight on into the room if already walking in.
+  useEffect(
+    () =>
+      watchPortrait(() => {
+        walkInAfter.current = false;
+        setArrived(true);
+        setView((current) => (current === "enter" ? current : "front"));
+      }),
+    [],
+  );
 
   const onReady = useCallback(() => setInteriorReady(true), []);
   const shown: View = view === "enter" && arrived && interiorReady ? "inside" : view;
@@ -123,26 +181,13 @@ export default function ShowroomEntry() {
           outside ? "opacity-100 duration-700" : "pointer-events-none opacity-0 duration-[1400ms]"
         }`}
       >
-        {/* A 16:9 stage that covers the screen in landscape. In portrait it is
-            half again as wide as the screen, cropping only the edges, so the
-            building stays large and both hotspots stay in view; walking in, it
-            grows to fill the screen before the doors open. */}
-        <div
-          className={`absolute left-1/2 top-1/2 aspect-video w-[max(100vw,calc(100svh*16/9))] -translate-x-1/2 -translate-y-1/2 ${
-            view === "enter" ? "portrait:transition-[width] portrait:duration-[3000ms] portrait:ease-in-out" : "portrait:w-[150vw]"
-          }`}
-        >
-          <Image
-            src={`${media}/front.jpg`}
-            alt="The Leonith showroom from the front: a cream plaster building with a glass entrance, the logo top left and the slab sizes on the right-hand wall."
-            fill
-            preload
-            sizes="(orientation: portrait) 150vw, max(100vw, 178svh)"
-            className="object-cover"
-          />
+        {/* A stage in the shape of the renders that covers the screen: 16:9, or
+            6:13 on an upright one. */}
+        <div className="absolute left-1/2 top-1/2 aspect-video w-[max(100vw,calc(100svh*16/9))] -translate-x-1/2 -translate-y-1/2 portrait:aspect-[6/13] portrait:w-[max(100vw,calc(100svh*6/13))]">
+          <FrontImage />
           <video
             ref={toSizes}
-            src={`${media}/to-sizes.mp4`}
+            src={clip("to-sizes")}
             muted
             playsInline
             preload="auto"
@@ -151,7 +196,7 @@ export default function ShowroomEntry() {
           />
           <video
             ref={fromSizes}
-            src={`${media}/from-sizes.mp4`}
+            src={clip("from-sizes")}
             muted
             playsInline
             preload="auto"
@@ -165,7 +210,7 @@ export default function ShowroomEntry() {
           />
           <video
             ref={enter}
-            src={`${media}/enter.mp4`}
+            src={clip("enter")}
             muted
             playsInline
             preload="auto"
@@ -186,7 +231,7 @@ export default function ShowroomEntry() {
         </div>
 
         {view === "front" && (
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-cream/90 px-5 py-2 text-[11px] uppercase tracking-[0.14em] text-black/70 shadow backdrop-blur">
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-cream/90 px-5 py-2 text-[11px] uppercase tracking-[0.14em] text-black/70 shadow backdrop-blur">
             Tap a point to explore
           </div>
         )}

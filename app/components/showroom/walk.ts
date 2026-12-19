@@ -469,7 +469,12 @@ export async function createWalk(host: HTMLElement, callbacks: WalkCallbacks): P
     const normal = camera.aspect < 0.8 ? 74 : 62;
     // The walk-in video covers the screen, so a wide window crops its top and
     // bottom: start from that tighter view and open out to the usual one.
-    const video = (Math.atan((1.0682 * 0.5625) / Math.max(1, (camera.aspect * 9) / 16)) * 360) / Math.PI;
+    // Upright screens have their own 6:13 video, which ends at 74 degrees.
+    const tan =
+      camera.aspect <= 1
+        ? 0.7536 * Math.min(1, 6 / 13 / camera.aspect)
+        : (1.0682 * 0.5625) / Math.max(1, (camera.aspect * 9) / 16);
+    const video = (Math.atan(tan) * 360) / Math.PI;
     camera.fov = normal + (video - normal) * opening.video;
     camera.updateProjectionMatrix();
   };

@@ -77,6 +77,14 @@ PATHS = {
     "door": [(1, (0, -16.5, 1.6), (0, 0, 1.6), 24, 0.04),
              (60, (0, -5.0, 1.65), (0, 2.0, 1.75), 22, 0.0)],
 }
+# --portrait renders concept D for phones: a tall 6:13 frame, wide enough for
+# the logo and the sizes, with real sky and path above and below. Lenses are
+# for a 29.7 mm wide frame (PORTRAIT_SENSOR), which is what the front needs.
+PORTRAIT = "--portrait" in sys.argv
+PORTRAIT_SENSOR = 29.7
+if PORTRAIT:
+    PATHS["sizes"] = [(1, (0, -16.5, 1.6), (0, 0, 1.6), 24, 0.12),
+                      (72, (4.6, -6.5, 1.75), (7.65, 0, 2.5), 58, 0.0)]
 SAMPLES = int(arg("--samples", "32"))
 # --final renders at full HD into a separate folder, for the preview page.
 FINAL = "--final" in sys.argv
@@ -86,6 +94,8 @@ if REAL:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import photoreal  # noqa: E402
 WIDTH, HEIGHT = (2560, 1440) if FINAL else (1600, 900)
+if PORTRAIT:
+    WIDTH, HEIGHT = (1080, 2340) if FINAL else (720, 1560)
 
 # Every Leonith size, in millimetres, from the range sheet.
 SIZES = [(800, 2400), (800, 3000), (800, 3200), (1200, 2400), (1200, 2780), (1200, 3000), (1600, 3200)]
@@ -192,10 +202,17 @@ def aim(obj, target):
     obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
 
 
+def portrait_frame(data):
+    """Sizes a camera's frame by its width, for the portrait renders."""
+    if PORTRAIT:
+        data.sensor_fit, data.sensor_width = "HORIZONTAL", PORTRAIT_SENSOR
+
+
 def camera(name, loc, target, lens):
     data = bpy.data.cameras.new(name)
     data.lens = lens
     data.clip_end = 400
+    portrait_frame(data)
     obj = bpy.data.objects.new(name, data)
     obj.location = loc
     bpy.context.collection.objects.link(obj)
@@ -917,6 +934,7 @@ def animate(keys):
     scene = bpy.context.scene
     data = bpy.data.cameras.new("Move")
     data.clip_end = 400
+    portrait_frame(data)
     cam = bpy.data.objects.new("Move", data)
     target = bpy.data.objects.new("Move target", None)
     for obj in (cam, target):
@@ -1217,7 +1235,7 @@ def concept_d(mats):
     return {
         # Centred and level, like the reference: two-point perspective, the
         # frame raised with lens shift rather than by tilting the camera.
-        "front": ((door_x, -16.5, 1.6), (door_x, 0, 1.6), 24, 0.04),
+        "front": ((door_x, -16.5, 1.6), (door_x, 0, 1.6), 24, 0.12 if PORTRAIT else 0.04),
         "sizes": ((sign_x - 3.6, -6.5, 1.75), (sign_x + 0.3, 0, 2.5), 32),
         # At an angle beside the path, to show the rounded edges of the gate.
         "gate": ((-6.5, -8.5, 1.7), (0.5, 0, 2.0), 26),
@@ -1264,6 +1282,9 @@ def with_interior():
 # still and ends exactly where the browser walk-through starts (walk.ts,
 # START), with the same lens, so one hands over to the other unseen.
 ENTER = {"frames": 156, "from": (-16.5, 1.6, 24.0, 0.04), "to": (3.0, 1.85, 16.85, 0.0), "doors": (70, 112)}
+if PORTRAIT:
+    # Ends at 74 degrees top to bottom, the walk-through's view on a phone.
+    ENTER["from"], ENTER["to"] = (-16.5, 1.6, 24.0, 0.12), (3.0, 1.85, 42.7, 0.0)
 
 
 def enter_frame(frame):
@@ -1288,6 +1309,7 @@ def enter_frame(frame):
     if cam is None:
         data = bpy.data.cameras.new("Enter")
         data.clip_start, data.clip_end = 0.05, 400
+        portrait_frame(data)
         cam = bpy.data.objects.new("Enter", data)
         bpy.context.collection.objects.link(cam)
     scene.camera = cam
@@ -1410,7 +1432,7 @@ def main():
     if "--enter" in args:
         # The walk in through the doors, frame by frame; frames already
         # rendered are kept, so a crashed run carries on where it stopped.
-        out = os.path.join(ROOT, "media", "exterior-camera", arg("--out", "pathenter"))
+        out = os.path.join(ROOT, "media", "exterior-camera", arg("--out", "pathenter" + ("-portrait" if PORTRAIT else "")))
         os.makedirs(out, exist_ok=True)
         scene.render.resolution_percentage = int(arg("--percent", "60"))
         scene.render.image_settings.file_format = "PNG"
@@ -1438,7 +1460,7 @@ def main():
         animate(PATHS[PATH])
         scene.render.resolution_percentage = int(arg("--percent", "60"))
         scene.frame_step = int(arg("--step", "1"))
-        out = os.path.join(ROOT, "media", "exterior-camera", f"path{PATH}")
+        out = os.path.join(ROOT, "media", "exterior-camera", f"path{PATH}" + ("-portrait" if PORTRAIT else ""))
         os.makedirs(out, exist_ok=True)
         scene.render.image_settings.file_format = "PNG"
         for frame in range(1, scene.frame_end + 1, scene.frame_step):
@@ -1452,7 +1474,7 @@ def main():
     # Side-wall variants only change the lower walls, so they get a close-up of
     # the left side instead of the sign.
     renders = shots.get("renders", ("wide", "side") if VARIANT else ("wide", "sign"))
-    suffix = "-dusk" if DUSK else ""
+    suffix = ("-dusk" if DUSK else "") + ("-portrait" if PORTRAIT else "")
     # --shot NAME renders just one view; --percent scales the still for quick tests.
     if arg("--shot", ""):
         renders = [arg("--shot", "")]
