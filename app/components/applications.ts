@@ -1,6 +1,5 @@
 // Where Leonith slabs are used. Shared by the about page, the /applications overview and the /applications/[slug] pages.
-// Photos are Leonith room renders (originals in media/Leonith Previews). Facades has no exterior
-// renders yet, so it still uses placeholders: swap them for real facade photography when supplied.
+// Photos are Leonith renders (room originals in media/Leonith Previews), resized for the web.
 
 type Story = { title: string; text: string; image: string; alt: string };
 
@@ -18,8 +17,6 @@ type ApplicationData = {
   // Opening of each application page. Wrap key phrases in **double asterisks** to set them in bold.
   hero: { title: string; paragraphs: string[] };
 };
-
-const texture = (name: string) => `/textures/${name}.webp`;
 
 export const applications: ApplicationData[] = [
   {
@@ -226,25 +223,26 @@ export const applications: ApplicationData[] = [
         "Large, light panels in **1200 × 3000 mm** and **1600 × 3200 mm** suit both **ventilated and adhered systems**, in stone, metal and marble looks that keep their colour for decades.",
       ],
     },
-    image: "/images/applications/staircases.jpg",
+    image: "/images/applications/facade-pool-villa.jpg",
+    heroImage: "/images/applications/facade-hero-stone-pavilion.jpg",
     stories: [
       {
         title: "Ventilated facades",
         text: "Panels are hung on an **aluminium frame** with visible or concealed clips, leaving an **air gap** behind them. The cavity lets the wall breathe and helps keep **heat, damp and noise** out, so the building is more comfortable inside. A damaged panel can be **removed and replaced on its own**, without disturbing its neighbours.",
-        image: texture("travertine"),
-        alt: "Close-up of travertine-look porcelain",
+        image: "/images/applications/facade-travertine-townhouses.jpg",
+        alt: "Townhouses clad in tall travertine-look panels",
       },
       {
         title: "Colour that doesn't fade",
         text: "The colour and pattern are **fired into the porcelain**, so **strong sun** doesn't fade them, and **low water absorption** means rain and monsoon humidity leave the panels unchanged. Rain and an **occasional wash** are all the facade needs to keep looking new.",
-        image: texture("carrara"),
-        alt: "Close-up of Carrara marble-look porcelain",
+        image: "/images/applications/facade-two-tile-house.jpg",
+        alt: "House in strong sun, clad in rust and pale stone-look panels",
       },
       {
         title: "Adhered cladding",
         text: "For **renovations and lower buildings**, slabs are bonded straight onto the wall with **exterior adhesive**. It's the simplest way to give an existing building a new face, with **no frame to build** and a slim finished depth. The right system depends on the building's height and wind load, and our team can help with **panel layout and sizes**.",
-        image: texture("emperador"),
-        alt: "Close-up of Emperador marble-look porcelain",
+        image: "/images/applications/facade-dark-house.jpg",
+        alt: "Two-storey house clad in dark grey panels, on a foggy morning",
       },
     ],
   },
