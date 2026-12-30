@@ -9,7 +9,7 @@ products (and their collections), projects and contact-form enquiries.
 | --- | --- |
 | **Products**: name, collection, finish, size, thickness, uses, photo, shown/hidden | `/collection` grid and filters, `/collection/<name>` pages |
 | **Collections**: pick one or type a new name in a product's Collection field; one with no products left is removed automatically | The Collection filter |
-| **Projects**: details, brief paragraphs, cover photo, gallery (reorder/remove), order, shown/hidden | `/projects`, `/projects/<name>`, first four on `/about` |
+| **Projects**: details, brief paragraphs, cover photo, gallery (reorder/remove), order, shown/hidden | Hidden for now, see `app/_projects/README.md` |
 | **Enquiries**: every contact-form message, New/Read/Archived, CSV export | Saved from `/contact`; each one is also emailed to `ENQUIRY_EMAIL_TO` |
 
 The 3D showroom keeps its own fixed slab list (`app/components/slabs.ts`).

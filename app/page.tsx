@@ -1,5 +1,5 @@
 import SiteNavbar from "./components/SiteNavbar";
-import ScrollVideoHero from "./components/ScrollVideoHero";
+import HeroSlider from "./components/HeroSlider";
 import { ContactFooter, HomeIntro } from "./components/HomeSections";
 import ExpertiseSection from "./components/ExpertiseSection";
 import ProjectShowcase from "./components/ProjectShowcase";
@@ -10,7 +10,7 @@ export default function Home() {
     <>
       <SiteNavbar />
       <main id="top" className="bg-zinc-50 font-sans dark:bg-black">
-        <ScrollVideoHero />
+        <HeroSlider />
         <div id="home-content" data-after-hero className="font-label">
           <HomeIntro />
           <ExpertiseSection />

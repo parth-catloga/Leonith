@@ -33,7 +33,7 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
   const lenisRef = useRef<LenisRef>(null);
 
   // Lenis runs on GSAP's ticker and reports every frame to ScrollTrigger, so
-  // the pinned video hero stays in step with the smoothed scroll position.
+  // scroll-driven motion stays in step with the smoothed scroll position.
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       lenisRef.current?.lenis?.destroy();

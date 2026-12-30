@@ -4,7 +4,6 @@ export const navigationLinks = [
   { href: "/collection", label: "Collection" },
   { href: "/showroom", label: "Showroom" },
   { href: "/applications", label: "Applications" },
-  { href: "/projects", label: "Projects" },
   { href: "/sustainability", label: "Sustainability" },
   { href: "/blog", label: "Blog" },
 ];

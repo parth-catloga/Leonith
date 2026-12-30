@@ -17,6 +17,10 @@ const MAX_SPEED = 1 / 500;
 const N_TOP = 138 / 566;
 const N_HEIGHT = (415 - 138) / 566;
 
+// Fired on window once the loader has rolled away; <html data-site-loaded> stays set
+// for anything that mounts later.
+export const SITE_LOADED_EVENT = "leonith:loaded";
+
 const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
 // Same layout and exit as degrawanddehaan.com: "Loading" and the counter either
@@ -74,7 +78,13 @@ export default function SiteLoader() {
 
     const leave = () => {
       exit = gsap
-        .timeline({ onComplete: () => setDone(true) })
+        .timeline({
+          onComplete: () => {
+            setDone(true);
+            document.documentElement.dataset.siteLoaded = "true";
+            window.dispatchEvent(new Event(SITE_LOADED_EVENT));
+          },
+        })
         .to(row, { y: -100, opacity: 0, duration: reduceMotion ? 0 : 0.8, ease: "power3.in" })
         .to(panel, { scaleY: 0, duration: reduceMotion ? 0.3 : 1, ease: "power4.inOut" }, reduceMotion ? 0 : "-=0.3");
     };

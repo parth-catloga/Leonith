@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Suspense } from "react";
 import AboutHero from "../components/AboutHero";
 import AboutSlideshow from "../components/AboutSlideshow";
-import ProjectsSection from "../components/ProjectsSection";
 import ColourShiftMain from "../components/ColourShiftMain";
 import SiteNavbar from "../components/SiteNavbar";
 import { ContactFooter } from "../components/HomeSections";
-import { getProjects } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "About | Leonith",
@@ -193,17 +190,9 @@ export default function AboutPage() {
               ))}
             </ul>
           </section>
-
-          <Suspense fallback={null}>
-            <Projects />
-          </Suspense>
         </div>
       </ColourShiftMain>
       <ContactFooter />
     </>
   );
-}
-
-async function Projects() {
-  return <ProjectsSection projects={await getProjects()} />;
 }
